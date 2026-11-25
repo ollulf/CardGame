@@ -478,6 +478,10 @@ func restore_state(state: Dictionary) -> void:
 	deck_changed.emit()
 
 func _top_up_active_deck() -> void:
+	if active_deck.size() > Missions.DECK_MAX:
+		active_deck.sort_custom(func(a: Card, b: Card) -> bool: return a.base_rank > b.base_rank)
+		collection.append_array(active_deck.slice(Missions.DECK_MAX))
+		active_deck.resize(Missions.DECK_MAX)
 	if active_deck.is_empty() or active_deck.size() >= Missions.DECK_MIN:
 		return
 	active_deck.append_array(CardManager.generate_cards(Missions.DECK_MIN - active_deck.size(), Card.Owner.HUMAN, 1))

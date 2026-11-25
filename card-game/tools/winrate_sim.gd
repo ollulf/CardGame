@@ -2,7 +2,7 @@ extends Node
 
 const RUNS := 6000
 const PACKS_PER_VISIT := 3
-const PLAYER_DECK_SIZE := 25
+const PLAYER_DECK_SIZE := Missions.DECK_SIZE
 const TRUMP_VALUE := 10.0
 const SPECIAL_VALUE := 1.0
 const SMOKE := Card.Suit.SMOKE
@@ -54,7 +54,7 @@ func ai_deck(m: int, seat: int) -> Array:
 		if rank < min_rank:
 			rank = randi_range(min_rank, 9)
 		cards.append({"suit": suit, "rank": rank, "effect": CardManager.entry_effect(entry)})
-	while cards.size() < Missions.DECK_SIZE:
+	while cards.size() < Missions.AI_DECK_SIZE:
 		cards.append({"suit": randi_range(0, Card.Suit.CLUBS), "rank": randi_range(min_rank, 9), "effect": CardEffect.Id.NONE})
 	return cards
 

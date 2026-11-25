@@ -64,9 +64,9 @@ id: boosters
 	text: A *booster* is a pack of new cards. Buy one, rip it open, and the cards go into your *collection*. Hover a pack to see what's inside.
 
 id: deck_size
-	when: in the deck editor ({min} and {max} are the deck size limits)
+	when: in the deck editor ({max} is the deck size)
 	title: Your deck
-	text: A deck needs *{min} to {max} cards*. Tap cards to move them in or out.
+	text: A deck holds exactly *{max} cards*. Tap a card to take it out, then tap a new one to swap it in.
 
 id: drinks
 	when: first visit to the bar ({drink_price} is the price of a round)
