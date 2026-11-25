@@ -2,6 +2,8 @@ extends Player
 class_name HumanPlayer
 
 # Layout
+const HAND_Z := 20
+
 @export var card_space: float = 400
 @export var MAX_GAP := 58.0
 
@@ -14,6 +16,7 @@ var is_my_turn: bool = false
 
 func _ready() -> void:
 	super._ready()
+	z_index = HAND_Z
 	
 	GameManager.request_play_card.connect(_on_request_play_card)
 	GameManager.turn_started.connect(_on_turn_started)

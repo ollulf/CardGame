@@ -8,6 +8,8 @@ signal suit_bonus_changed(player_id: int)
 const PLAY_ZONE_OFFSET := Vector2(-330, -350)
 const PLAY_ZONE_SIZE := Vector2(660, 400)
 const HAND_SIZE := 5
+const TABLE_FLIGHT_Z := 9
+const TIE_Z := 10
 const DEAL_INTERVAL := 0.12
 const DEAL_SETTLE_TIME := 0.45
 const RETURN_FLY_TIME := 0.4
@@ -362,6 +364,7 @@ func render_played_card(card : Card, from: Transform2D) -> void:
 	var card_visual := preload("res://scenes/Card.tscn").instantiate() as CardVisual
 	card_visual.setup(card, false)
 	card_visual.add_table_shadow()
+	card_visual.drag_z_index = TABLE_FLIGHT_Z
 	
 	table_root.add_child(card_visual)
 
@@ -592,7 +595,7 @@ func show_tie_break(draws: Dictionary, losers: Array[int], hold: Callable = Call
 			visual.add_table_shadow()
 			visual.hover_enabled = false
 			visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			visual.z_index = 40
+			visual.z_index = TIE_Z
 			table_root.add_child(visual)
 			visual.show_back()
 			visual.pivot_offset = visual.size * 0.5
@@ -678,7 +681,7 @@ func _tie_name(player_id: int) -> String:
 func _make_tie_tag(player_id: int, top_center: Vector2) -> PanelContainer:
 	var tag := PanelContainer.new()
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.z_index = 41
+	tag.z_index = TIE_Z + 1
 	tag.modulate.a = 0.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = TIE_OWNER_COLORS.get(player_id, Color.WHITE).darkened(0.35)

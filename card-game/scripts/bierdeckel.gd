@@ -19,7 +19,7 @@ func _draw() -> void:
 	draw_texture_rect(TEXTURE, Rect2(-RADIUS, -RADIUS, RADIUS * 2.0, RADIUS * 2.0), false)
 
 
-static func fly(parent: Node, from: Vector2, to: Vector2, z: int = 20) -> void:
+static func fly(parent: Node, from: Vector2, to: Vector2, z: int = 36) -> void:
 	var coaster := Bierdeckel.new()
 	coaster.z_index = z
 	parent.add_child(coaster)
