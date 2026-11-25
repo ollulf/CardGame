@@ -202,7 +202,8 @@ func load_player_decks():
 func _mission_cards(match_number: int, seat: int, owner: Card.Owner) -> Array[Card]:
 	var min_rank := Missions.LOWEST_RANK
 	var listed: Array = Missions.deck_cards(match_number, seat)
-	var cards := generate_cards(Missions.DECK_SIZE - listed.size(), owner, min_rank)
+	var size := Missions.DECK_SIZE if seat == 0 else Missions.AI_DECK_SIZE
+	var cards := generate_cards(size - listed.size(), owner, min_rank)
 	if listed.is_empty():
 		return cards
 	var given: Array[Card] = []

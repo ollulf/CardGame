@@ -38,6 +38,7 @@ const ACCENT_COLOR := Color("ffcf6e")
 const NEW_COLOR := Color("7ed2a0")
 const WARN_COLOR := Color("e5735e")
 const SPECIAL_COLOR := Color("a98bff")
+const DECK_FULL_TEXT := "%d / %d  Take a card out first"
 
 const SUIT_COLORS := {
 	Card.Suit.HEARTS: Color("ff6f91"),
@@ -318,7 +319,7 @@ func _rebuild_deck() -> void:
 		_deck_row.add_child(slot)
 	_layout_strip(_deck_row)
 	var count := deck.size()
-	_deck_counter.text = "%d / %d  (min %d)" % [count, Missions.DECK_MAX, Missions.DECK_MIN]
+	_deck_counter.text = "%d / %d" % [count, Missions.DECK_SIZE]
 	var enough := count >= Missions.DECK_MIN
 	_deck_counter.add_theme_color_override("font_color", NEW_COLOR if enough else WARN_COLOR)
 	_close_button.disabled = not enough
@@ -450,6 +451,11 @@ func _on_collection_cell_input(event: InputEvent, card: Card, cell: Control) -> 
 	if _is_left_click(event):
 		accept_event()
 		if not _confirm_touch_pick(cell, card):
+			return
+		if PlayerDataManager.active_deck.size() >= Missions.DECK_MAX:
+			_deck_counter.text = DECK_FULL_TEXT % [Missions.DECK_SIZE, Missions.DECK_SIZE]
+			_deck_counter.add_theme_color_override("font_color", WARN_COLOR)
+			Sfx.play_hover_card()
 			return
 		if PlayerDataManager.move_to_deck(card):
 			_fly_card(cell, card, true)

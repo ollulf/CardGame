@@ -5,9 +5,10 @@ signal budget_changed(seat: int)
 
 const MISSIONS_PATH := "res://missions.yaml"
 const ANY := 0
-const DECK_SIZE := 21
-const DECK_MIN := 21
-const DECK_MAX := 31
+const DECK_SIZE := 24
+const AI_DECK_SIZE := 21
+const DECK_MIN := DECK_SIZE
+const DECK_MAX := DECK_SIZE
 const DECK_KEYS := ["you_deck", "ai_one_deck", "ai_two_deck"]
 const CIGARETTE_KEYS := {1: "ai_one_cigarettes", 2: "ai_two_cigarettes"}
 const BUDGET_KEYS := {1: "ai_one_budget", 2: "ai_two_budget"}
@@ -149,8 +150,9 @@ static func _clean_match(raw, line: int):
 		var cards = _deck(raw[key], key, line)
 		if cards == null:
 			return null
-		if cards.size() > DECK_SIZE:
-			push_error("Missions line %d: %s lists %d cards, a deck holds at most %d" % [line, key, cards.size(), DECK_SIZE])
+		var limit := DECK_SIZE if key == "you_deck" else AI_DECK_SIZE
+		if cards.size() > limit:
+			push_error("Missions line %d: %s lists %d cards, a deck holds at most %d" % [line, key, cards.size(), limit])
 			return null
 		settings[key] = cards
 	for key in CIGARETTE_KEYS.values() + BUDGET_KEYS.values() + [PRIZE_KEY]:
