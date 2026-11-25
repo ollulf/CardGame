@@ -473,11 +473,13 @@ func _end_round(loosers: Array[int]) -> void:
 		next_round_available.emit()
 	elif total_loosers.has(HUMAN_ID):
 		match_active = false
+		CardManager.clear_trump()
 		player_kicked.emit()
 	else:
 		match_active = false
 		last_match_loosers = total_loosers.duplicate()
 		match_trump = -1
+		CardManager.clear_trump()
 		await _pay_out_prize(total_loosers)
 		if Missions.is_last_match(current_match()):
 			await DialogueManager.play_run_won()
@@ -570,6 +572,8 @@ func _restore_state(state: Dictionary) -> void:
 	InteractionManager.reset_cigarettes(state.get("cigarettes", 0))
 	last_match_loosers.assign(state.get("last_match_loosers", []))
 	match_trump = state.get("trump", -1)
+	if match_trump < 0:
+		CardManager.clear_trump()
 	var pot = get_tree().get_first_node_in_group(PRIZE_POT_GROUP)
 	if pot:
 		pot.clear()

@@ -62,6 +62,8 @@ func setup(data: Card, _face_down: bool) -> void:
 	card.removed.connect(destroy)
 	if not CardManager.trump_chosen.is_connected(_on_trump_chosen):
 		CardManager.trump_chosen.connect(_on_trump_chosen)
+	if not CardManager.trump_cleared.is_connected(_refresh_shine):
+		CardManager.trump_cleared.connect(_refresh_shine)
 
 	update_layout()
 
