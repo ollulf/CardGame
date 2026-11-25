@@ -1,6 +1,7 @@
 extends  Node
 
 signal trump_chosen(suit: Card.Suit)
+signal trump_cleared
 signal card_played(player_id: int, card: Card)
 signal special_played(card: Card, seat: int)
 signal suit_bonus_changed(player_id: int)
@@ -45,7 +46,8 @@ var player_hand: Hand
 var AI_1_hand: Hand
 var AI_2_hand: Hand
 
-var trump_suit : Card.Suit = Card.Suit.SMOKE
+const NO_TRUMP := Card.Suit.SMOKE
+var trump_suit : Card.Suit = NO_TRUMP
 
 var leading_card : Card
 var first_trump_card : Card
@@ -226,6 +228,12 @@ func random_trump_suit() -> Card.Suit:
 func set_trump_suit(suit: Card.Suit) -> void:
 	trump_suit = suit
 	trump_chosen.emit(trump_suit)
+
+func clear_trump() -> void:
+	if trump_suit == NO_TRUMP:
+		return
+	trump_suit = NO_TRUMP
+	trump_cleared.emit()
 
 func change_trump_to(suit: Card.Suit, whole_match: bool) -> void:
 	if suit == Card.Suit.SMOKE or suit == Card.Suit.ALK or suit == trump_suit:
