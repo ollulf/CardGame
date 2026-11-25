@@ -25,7 +25,7 @@ const NAMES := {
 }
 const DESCRIPTIONS := {
 	Id.DRAW: "When played, draw a card from your deck.",
-	Id.COPY: "Has the rank of the last card you played this match, already in your hand.",
+	Id.COPY: "Has the rank of the last card you played this match, buffs included, already in your hand.",
 	Id.SUIT_UP: "When played, all your cards of this card's suit get +1 rank for the rest of the match. Stacks.",
 	Id.TRUMP: "When played, its suit becomes trump until the end of the round (smoke and drink cards are always trump).",
 }
@@ -144,11 +144,7 @@ static func copied_rank(card: Card, player_id: int) -> int:
 	var last: Card = CardManager.last_played_by.get(player_id)
 	if last == null:
 		return -1
-	var rank := last.rank
-	for part in last.buff_parts:
-		if part.get("kind") in ["drink_penalty", "drink_bonus", "smoke", "suit_up"]:
-			rank -= int(part.get("amount", 0))
-	return CardStamp.apply_rank(card.stamp, rank)
+	return CardStamp.apply_rank(card.stamp, last.rank)
 
 
 static func ai_discount(card: Card, player_id: int) -> float:

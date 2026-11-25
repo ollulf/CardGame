@@ -175,7 +175,7 @@ func update_stamp_badge() -> void:
 	badge.position = ((CARD_FACE_SIZE - badge.size) * 0.5).round()
 
 func update_rank_color(label: Label) -> void:
-	if card.rank > card.base_rank:
+	if card.copying or card.rank > card.base_rank:
 		label.add_theme_color_override("font_color", RANK_INCREASED_COLOR)
 	elif card.rank < card.base_rank:
 		label.add_theme_color_override("font_color", RANK_DECREASED_COLOR)
@@ -186,7 +186,7 @@ func _pop_rank_change() -> void:
 	if _shown_rank != -1000 and _shown_rank != card.rank and is_visible_in_tree():
 		var diff := card.rank - _shown_rank
 		var text := ("+%d" % diff) if diff > 0 else str(diff)
-		var color := RANK_INCREASED_COLOR if diff > 0 else RANK_DECREASED_COLOR
+		var color := RANK_INCREASED_COLOR if diff > 0 or card.copying else RANK_DECREASED_COLOR
 		CardJuice.number_pop(get_parent(), get_global_transform() * Vector2(size.x * 0.5, 0.0), text, color)
 		Sfx.play_rank_pop(diff)
 		punch(CardJuice.RANK_POP_SQUASH)
