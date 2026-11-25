@@ -86,6 +86,7 @@ func _discard_leftover_hands(_loosers) -> void:
 		for card: Card in returned:
 			card.rank = card.base_rank
 			card.buff_parts = []
+			card.copying = false
 			if deck != null:
 				deck.cards.append(card)
 			_fly_card_to_deck(card, home)
@@ -146,7 +147,16 @@ func apply_buffs(player_id: int) -> void:
 	for card in hand.cards:
 		var parts: Array[Dictionary] = []
 		var copied := CardEffect.copied_rank(card, player_id)
-		var target := card.base_rank if copied < 0 else copied
+		if copied >= 0:
+			var copy_changed := card.rank != copied or not card.copying or not card.buff_parts.is_empty()
+			card.buff_parts = parts
+			card.copying = true
+			if copy_changed:
+				card.rank = copied
+				card.apply_modifiers()
+			continue
+		card.copying = false
+		var target := card.base_rank
 		var floor_rank := mini(target, 1)
 		if card.suit == Card.Suit.SMOKE and smoke_bonus != 0:
 			target += smoke_bonus

@@ -10,6 +10,7 @@ var rank : int
 var base_rank : int
 var printed_rank : int
 var buff_parts : Array[Dictionary] = []
+var copying := false
 var owner : Owner = Owner.NONE
 var effect : CardEffect.Id = CardEffect.Id.NONE
 var stamp : CardStamp.Id = CardStamp.Id.NONE
@@ -72,6 +73,7 @@ func set_stamp(new_stamp: CardStamp.Id) -> void:
 	base_rank = CardStamp.apply_rank(stamp, printed_rank)
 	rank = base_rank
 	buff_parts = []
+	copying = false
 	values_changed.emit()
 
 func copy_for(new_owner: Owner) -> Card:

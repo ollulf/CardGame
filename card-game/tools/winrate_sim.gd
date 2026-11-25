@@ -100,7 +100,6 @@ func play_match(m: int) -> int:
 				hands[seat].erase(card)
 				card["by"] = seat
 				card["eff"] = _rank(card, seat)
-				card["base"] = last_rank[seat] if card["effect"] == CardEffect.Id.COPY and last_rank[seat] >= 0 else card["rank"]
 				table.append(card)
 				_on_played(card, seat, hands, decks)
 			if table.is_empty():
@@ -131,7 +130,7 @@ func _on_played(card: Dictionary, seat: int, hands: Array, decks: Array) -> void
 		CardEffect.Id.TRUMP:
 			if card["suit"] < ALK:
 				trump = card["suit"]
-	last_rank[seat] = card["base"]
+	last_rank[seat] = card["eff"]
 
 
 func _is_trump(card: Dictionary) -> bool:
@@ -141,7 +140,7 @@ func _is_trump(card: Dictionary) -> bool:
 func _rank(card: Dictionary, seat: int) -> int:
 	var rank: int = card["rank"]
 	if card["effect"] == CardEffect.Id.COPY and last_rank[seat] >= 0:
-		rank = last_rank[seat]
+		return last_rank[seat]
 	if card["suit"] == SMOKE:
 		rank += smoke_bonus[seat]
 	if card["suit"] == ALK:

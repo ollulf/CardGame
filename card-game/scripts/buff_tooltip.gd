@@ -3,6 +3,7 @@ class_name BuffTooltip
 
 const SMOKE_ICON := preload("res://sprites/suit_Smoke.png")
 const ALK_ICON := preload("res://sprites/suit_Alk.png")
+const COPY_ICON := preload("res://sprites/copy_icon.png")
 const UP_COLOR := Color(0.4, 1.0, 0.45)
 const DOWN_COLOR := Color(1.0, 0.4, 0.4)
 const MUTED_COLOR := Color(0.75, 0.72, 0.66)
@@ -58,6 +59,8 @@ static func amount_color(amount: int) -> Color:
 
 
 static func rank_color(card: Card) -> Color:
+	if card.copying:
+		return UP_COLOR
 	return amount_color(card.rank - card.base_rank)
 
 
@@ -139,7 +142,7 @@ func _build_pill(card: Card) -> Control:
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines.add_theme_constant_override("separation", 6)
 	pill.add_child(lines)
-	if not card.buff_parts.is_empty():
+	if card.copying or not card.buff_parts.is_empty():
 		lines.add_child(_buff_row(card))
 	if card.has_effect():
 		lines.add_child(effect_row(card.effect, _font(14)))
@@ -181,7 +184,12 @@ func _buff_row(card: Card) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 6)
 	var total := _label(str(card.rank), rank_color(card), _font(20))
 	var line_height := total.get_combined_minimum_size().y
-	row.add_child(_top(_label(str(card.base_rank), Color.WHITE), line_height))
+	if card.copying:
+		var copy_icon := _icon(COPY_ICON, ICON_SIZE)
+		copy_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(copy_icon)
+	else:
+		row.add_child(_top(_label(str(card.base_rank), Color.WHITE), line_height))
 	for part in card.buff_parts:
 		var amount := int(part.get("amount", 0))
 		var column := VBoxContainer.new()
