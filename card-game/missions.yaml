@@ -26,6 +26,7 @@ match: 3
 	ai_one_cigarettes: 4
 	ai_two_cigarettes: 3
 	ai_one_budget: 5
+	ai_two_budget: 5
 	ai_one_deck:
 		D: 9,6,4,4,4
 		H: 8 COPY,5,5,4
