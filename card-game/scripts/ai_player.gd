@@ -47,6 +47,7 @@ const VICE_LEVELS := 4
 const SMOKE_CHANCE_PER_MATCH := 0.08
 const ORDER_CHANCE_PER_MATCH := 0.12
 const CHAIN_SMOKE_LEVEL := 3
+const FREE_DRINKING_LEVEL := 2
 
 const DRINK_PIXEL_SCALE := 3.0
 const DRINK_FADE_TIME := 0.3
@@ -130,7 +131,7 @@ func _wants_to_order_round() -> bool:
 	if Missions.budget_left(player_id) < PlayerDataManager.DRINK_ROUND_PRICE:
 		return false
 	var alk_cards := _alk_cards_in_hand()
-	if alk_cards == 0 or (_vice_level() < CHAIN_SMOKE_LEVEL and alk_cards < hand.cards.size() - alk_cards):
+	if alk_cards == 0 or (_vice_level() < FREE_DRINKING_LEVEL and alk_cards < hand.cards.size() - alk_cards):
 		return false
 	return randf() < clampf(order_round_chance + ORDER_CHANCE_PER_MATCH * maxi(_vice_level() - 2, 0), 0.0, 0.95)
 
