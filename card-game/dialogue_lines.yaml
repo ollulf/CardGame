@@ -297,11 +297,6 @@ match: 2
 			1: There it is. Welcome to the club, *{player}*.
 			2: The club has two members and a cough.
 
-		when: bought_booster
-		lines:
-			1: New cards? *Manfred*, *{player}*'s taking this seriously.
-			2: Good. Somebody at this table should.
-
 match: 3
 	dialogues:
 		when: first_smoke
@@ -319,11 +314,6 @@ match: 3
 			1: *{player}* is buying! I like this one, *Manfred*.
 			2: You like everybody who's buying.
 
-		when: bought_booster
-		lines:
-			2: More cards. Any good ones in there?
-			1: He means *drinking cards*. He always means drinking cards.
-
 		when: bought_cigs
 		lines:
 			1: Your own pack! Look, *Manfred*, they grow up so fast.
@@ -340,11 +330,6 @@ match: 4
 		lines:
 			2: Look who finally joined us.
 			1: Don't make a fuss, *Manfred*. ...*Prost*!
-
-		when: bought_booster
-		lines:
-			1: Spending it all on cardboard? Spend it on us.
-			2: He means on *drinks*.
 
 		when: bought_cigs
 		lines:
@@ -383,11 +368,6 @@ match: 5
 		lines:
 			2: *Round*. Don't count them, *Bernd*.
 			1: Somebody has to.
-
-		when: bought_booster
-		lines:
-			2: Buying cards. Like that'll help.
-			1: Let them, *Manfred*. Everybody needs something to hold on to.
 
 		when: bought_cigs
 		lines:
@@ -470,10 +450,6 @@ match: any
 		lines:
 			2: A *round*. For my health.
 			1: Your *what*?
-
-		when: bought_booster
-		lines:
-			1: New cards. Shuffle them well, they're shy.
 
 		when: bought_cigs
 		lines:
