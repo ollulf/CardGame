@@ -31,17 +31,20 @@ const NO_CARD_TEXT := "No card can take it"
 const SOLD_OUT_TEXT := "Sold out until the next match"
 const OFFERS_HINT := "Stamps go on common or rare cards, one stamp per card. Tap a stamp, then tap it again to buy it."
 const PICK_TITLE := "Stamp a card"
-const PICK_HINT := "You must put your %s stamp on a card. Tap a card, then tap it again."
+const PICK_HINT := "Put your %s stamp on a card. Tap a card, then tap it again."
+const BACK_TEXT := "Back"
 const PICK_CONFIRM_HINT := "Tap the card again to stamp it."
 
 var pending_stamp := CardStamp.Id.NONE
 var close_after_pick := false
+var _pending_index := -1
 var _offers_root: Control
 var _pick_root: Control
 var _title: Label
 var _cash_label: Label
 var _hint_label: Label
 var _close_button: Button
+var _back_button: Button
 var _entries: Array[PanelContainer] = []
 var _footers: Array[Label] = []
 var _styles: Array[StyleBoxFlat] = []
@@ -135,6 +138,15 @@ func _build() -> void:
 	_close_button.pressed.connect(close)
 	add_child(_close_button)
 
+	_back_button = Button.new()
+	_back_button.text = BACK_TEXT
+	_back_button.focus_mode = Control.FOCUS_NONE
+	_back_button.size = Vector2(110, 32)
+	_back_button.position = PANEL_RECT.position + Vector2(20, 18)
+	_back_button.pressed.connect(cancel_pick)
+	_back_button.hide()
+	add_child(_back_button)
+
 
 func open() -> void:
 	if pending_stamp != CardStamp.Id.NONE:
@@ -160,6 +172,7 @@ func _show_offers() -> void:
 	_pick_root.hide()
 	_offers_root.show()
 	_close_button.show()
+	_back_button.hide()
 	_rebuild_offers()
 
 
@@ -227,6 +240,16 @@ func _build_entry(stamp: int) -> PanelContainer:
 	return entry
 
 
+func _input(event: InputEvent) -> void:
+	if not visible or pending_stamp == CardStamp.Id.NONE:
+		return
+	var is_escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	var is_right_click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
+	if is_escape or is_right_click:
+		get_viewport().set_input_as_handled()
+		cancel_pick()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		accept_event()
@@ -264,6 +287,7 @@ func buy(index: int) -> bool:
 		deny(index, NOT_ENOUGH_MONEY_TEXT)
 		return false
 	pending_stamp = stamp
+	_pending_index = index
 	_show_pick()
 	return true
 
@@ -296,8 +320,9 @@ func _cancel_confirm() -> void:
 	_confirm_index = -1
 
 
-func begin_pick(stamp: int) -> void:
+func begin_pick(stamp: int, offer_index := -1) -> void:
 	pending_stamp = stamp
+	_pending_index = offer_index
 	close_after_pick = true
 	_cancel_confirm()
 	_show_pick()
@@ -310,6 +335,7 @@ func _show_pick() -> void:
 	_hint_label.modulate = Color.WHITE
 	_offers_root.hide()
 	_close_button.hide()
+	_back_button.show()
 	_pick_root.show()
 	_picked_card = null
 	_picked_cell = null
@@ -373,6 +399,8 @@ func pick(card: Card, cell: Control = null) -> bool:
 	if not PlayerDataManager.apply_stamp(card, stamp):
 		return false
 	pending_stamp = CardStamp.Id.NONE
+	_pending_index = -1
+	_back_button.hide()
 	stamp_applied.emit(card)
 	var stamped_cell := cell if cell != null else _picked_cell
 	var visual: CardVisual = null
@@ -387,6 +415,24 @@ func pick(card: Card, cell: Control = null) -> bool:
 		return true
 	_show_offers()
 	return true
+
+
+func cancel_pick() -> void:
+	if not visible or pending_stamp == CardStamp.Id.NONE:
+		return
+	Sfx.play_button()
+	PlayerDataManager.return_stamp(pending_stamp, _pending_index)
+	pending_stamp = CardStamp.Id.NONE
+	_pending_index = -1
+	_mark_cell(_picked_cell, false)
+	_picked_card = null
+	_picked_cell = null
+	if close_after_pick:
+		close_after_pick = false
+		hide()
+		closed.emit()
+		return
+	_show_offers()
 
 
 func _finish_pick() -> void:

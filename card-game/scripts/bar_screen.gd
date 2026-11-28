@@ -143,7 +143,7 @@ func _on_stamp_clicked(index: int) -> void:
 		item.deny(NOT_ENOUGH_MONEY_TEXT)
 		_flash_cash(DENY_COLOR)
 		return
-	stamp_shop.begin_pick(stamp)
+	stamp_shop.begin_pick(stamp, index)
 
 
 func _on_booster_clicked(index: int) -> void:
