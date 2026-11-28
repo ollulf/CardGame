@@ -2,6 +2,7 @@ extends Node
 
 signal stats_changed(player_id: int)
 signal smoke_unlocked_changed
+signal free_pick_changed
 signal money_changed(money: int)
 signal booster_bought(booster: Dictionary)
 signal collection_changed
@@ -32,7 +33,6 @@ const PLAYERS: Array[int] = [0, 1, 2]
 const PLAYER_NAME_MAX := 12
 const SMOKE_BONUS_PER_CIGARETTE := 1
 const STARTING_MONEY := 16
-const CIGARETTE_PACK_PRICE := 6
 const CIGARETTES_PER_PACK := 6
 const MAX_SMOKE_BONUS := 3
 const PLAYER_SMOKE_ROOM := 999
@@ -41,7 +41,8 @@ const DRINK_BONUS_PER_DRINK := 1
 const DRINK_ROUND_PRICE := 5
 const DRINK_ROUND_FROM_MATCH := 3
 const STAMPS_FROM_MATCH := 4
-const SMOKES_FROM_MATCH := 3
+const FREE_PICK_FROM_MATCH := 2
+const DRINK_PICK_FROM_MATCH := 4
 const ALK_BOOSTER_CARDS_FROM_MATCH := 4
 const HORST_FROM_MATCH := 2
 const HORST_CARDS_PER_DEAL := 3
@@ -85,6 +86,8 @@ var booster_offers_match := 0
 var horst_deals := 0
 var horst_deals_match := 0
 var horst_offer_used := false
+var free_pick_match := 0
+var held_drink_rounds := 0
 
 func _ready() -> void:
 	GameManager.round_finished.connect(_on_round_finished)
@@ -148,9 +151,6 @@ func clear_drinking() -> void:
 func is_round_of_drinks_available() -> bool:
 	return DialogueManager.upcoming_match() >= DRINK_ROUND_FROM_MATCH
 
-func buy_round_of_drinks() -> bool:
-	return is_round_of_drinks_available() and spend(DRINK_ROUND_PRICE)
-
 func clear_smoking() -> void:
 	for pid in PLAYERS:
 		if smoking_stacks[pid].is_empty():
@@ -162,6 +162,7 @@ func _on_round_finished(_loosers) -> void:
 	clear_smoking()
 
 func _on_match_over(_arg = null) -> void:
+	held_drink_rounds = 0
 	clear_drinking()
 
 func set_player_name(value) -> void:
@@ -197,12 +198,35 @@ func spend(price: int) -> bool:
 	set_money(money - price)
 	return true
 
-func is_cig_machine_available() -> bool:
-	return DialogueManager.upcoming_match() >= SMOKES_FROM_MATCH
+func are_free_items_open() -> bool:
+	return DialogueManager.upcoming_match() >= FREE_PICK_FROM_MATCH
 
-func buy_cigarettes() -> bool:
-	if not is_cig_machine_available() or InteractionManager.cigPack == null or not spend(CIGARETTE_PACK_PRICE):
+func is_drink_pick_open() -> bool:
+	return DialogueManager.upcoming_match() >= DRINK_PICK_FROM_MATCH
+
+func has_free_pick() -> bool:
+	return are_free_items_open() and free_pick_match != DialogueManager.upcoming_match()
+
+func pick_cigarettes() -> bool:
+	if not has_free_pick() or InteractionManager.cigPack == null:
 		return false
+	free_pick_match = DialogueManager.upcoming_match()
+	free_pick_changed.emit()
+	return true
+
+func pick_round_of_drinks() -> bool:
+	if not has_free_pick() or not is_drink_pick_open():
+		return false
+	free_pick_match = DialogueManager.upcoming_match()
+	held_drink_rounds += 1
+	free_pick_changed.emit()
+	return true
+
+func use_held_round_of_drinks() -> bool:
+	if held_drink_rounds <= 0 or not GameManager.match_active:
+		return false
+	held_drink_rounds -= 1
+	free_pick_changed.emit()
 	return true
 
 func deliver_cigarettes() -> void:
@@ -454,6 +478,8 @@ func capture_state() -> Dictionary:
 		"horst_deals": horst_deals,
 		"horst_deals_match": horst_deals_match,
 		"horst_offer_used": horst_offer_used,
+		"free_pick_match": free_pick_match,
+		"held_drink_rounds": held_drink_rounds,
 		"money": money,
 		"starting_money_granted": starting_money_granted,
 		"smoke_unlocked": smoke_unlocked,
@@ -477,6 +503,9 @@ func restore_state(state: Dictionary) -> void:
 	horst_deals = state.get("horst_deals", 0)
 	horst_deals_match = state.get("horst_deals_match", 0)
 	horst_offer_used = state.get("horst_offer_used", false)
+	free_pick_match = state.get("free_pick_match", 0)
+	held_drink_rounds = state.get("held_drink_rounds", 0)
+	free_pick_changed.emit()
 	horst_changed.emit()
 	booster_offers_changed.emit()
 	stamp_offers_changed.emit()
