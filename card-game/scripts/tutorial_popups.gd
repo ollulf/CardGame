@@ -69,6 +69,10 @@ const DEFAULT_TIPS := {
 		"title": "Boosters",
 		"text": "A *booster* is a pack of new cards. Buy one, rip it open, and the cards go into your *collection*. Hover a pack to see what's inside.",
 	},
+	"peek": {
+		"title": "Their decks",
+		"text": "Before a match you can peek at *Bernd's* and *Manfred's* decks. Once the cards are dealt, no more peeking.",
+	},
 	"deck_size": {
 		"title": "Your deck",
 		"text": "A deck holds exactly *{max} cards*. Tap cards to move them in or out; you can go on once it has exactly *{max}*.",

@@ -2,10 +2,11 @@ extends CanvasLayer
 
 const OWNER_TITLES := {
 	Card.Owner.HUMAN: "Your deck",
-	Card.Owner.AI_1: "Left player's deck",
-	Card.Owner.AI_2: "Right player's deck",
+	Card.Owner.AI_1: "Bernd's deck",
+	Card.Owner.AI_2: "Manfred's deck",
 }
 
+const GROUP := "deck_visualizer"
 const CARD_SCENE := preload("res://scenes/Card.tscn")
 const CARD_SCALE := 0.75
 const USED_ALPHA := 0.3
@@ -27,7 +28,9 @@ var _trump_known := false
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 90
+	add_to_group(GROUP)
 	CardManager.trump_chosen.connect(_on_trump_chosen)
+	CardManager.trump_cleared.connect(func() -> void: _trump_known = false)
 	_build_backdrop()
 	_build_frame()
 	hide()
@@ -155,8 +158,22 @@ func _on_backdrop_input(event: InputEvent):
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		close()
 
+static func can_peek() -> bool:
+	return not GameManager.match_active and not DialogueManager.is_open()
+
+func peek_opponent(owner: Card.Owner) -> void:
+	if owner == Card.Owner.HUMAN or not can_peek():
+		return
+	var deck := _deck_of(owner)
+	if deck == null:
+		return
+	if visible:
+		hide_deck()
+	visualize_deck(deck, owner)
+
 func open_for_owner(owner: Card.Owner):
 	if owner != Card.Owner.HUMAN:
+		peek_opponent(owner)
 		return
 	var deck := _deck_of(owner)
 	if deck == null or DialogueManager.is_open() or InteractionManager.is_table_blocked():
@@ -213,18 +230,19 @@ func visualize_deck(deck: Deck, owner : Card.Owner):
 		if not all_cards.has(card):
 			all_cards.append(card)
 	var trump := CardManager.trump_suit
+	var trump_known := _trump_known and GameManager.match_active
 	for suit in DeckBuilder.SUIT_ORDER:
 		var cards := all_cards.filter(func(c: Card) -> bool: return c.suit == suit)
 		if cards.is_empty():
 			continue
 		cards.sort_custom(func(a: Card, b: Card) -> bool: return a.base_rank > b.base_rank)
-		_rows.add_child(_suit_row(suit, cards, deck, _trump_known and suit == trump))
+		_rows.add_child(_suit_row(suit, cards, deck, trump_known and suit == trump))
 
 	_deck_head.text = OWNER_TITLES.get(owner, "Deck")
 	_left_count.text = str(deck.cards.size())
-	_trump_icon.visible = _trump_known
+	_trump_icon.visible = trump_known
 	_trump_icon.texture = DeckBuilder.SUIT_TEXTURES.get(trump)
-	_trump_name.text = DeckBuilder.SUIT_NAMES.get(trump, "") if _trump_known else "not picked yet"
+	_trump_name.text = DeckBuilder.SUIT_NAMES.get(trump, "") if trump_known else "not picked yet"
 	InteractionManager.cancel_press()
 	get_tree().paused = true
 	_grab_pointer()

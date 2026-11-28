@@ -82,3 +82,8 @@ id: stamps
 	when: first bar visit where stamps are on sale (after match 3)
 	title: Stamps
 	text: A *stamp* changes one card *for good*. Buy one, then pick the card. Each card takes one stamp, specials too.
+
+id: peek
+	when: first bar visit, points at the deck buttons
+	title: Their decks
+	text: Before a match you can peek at *Bernd's* and *Manfred's* decks. Once the cards are dealt, no more peeking.

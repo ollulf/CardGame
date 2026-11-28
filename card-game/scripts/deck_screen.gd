@@ -8,6 +8,9 @@ const HINT_OUTLINE := Color(0.0901961, 0.0862745, 0.109804, 1)
 const BAR_HINT := "Tap your wallet to visit the bar and buy a booster."
 const EDIT_HINT := "New cards! Tap Edit deck to put them in your deck."
 const NEXT_HINT := "All set? Start the next match."
+const PEEK_TEXT := "%s's deck"
+const PEEK_BUTTON_HEIGHT := 36.0
+const DECK_VISUALIZER_GROUP := "deck_visualizer"
 
 @onready var confirm_button: Button = %ConfirmDeckButton
 @onready var edit_deck_button: Button = %EditDeckButton
@@ -19,6 +22,7 @@ var _hint_label: Label
 var _arrow: GuideArrow
 var _arrow_target: CanvasItem
 var _booster_bought_this_phase := false
+var peek_row: HBoxContainer
 
 func _ready() -> void:
 	hide()
@@ -30,12 +34,32 @@ func _ready() -> void:
 	add_child(deck_builder)
 	deck_builder.closed.connect(_on_deck_builder_closed)
 	_build_hint_label()
+	_build_peek_row()
 	_arrow = GuideArrow.new()
 	add_child(_arrow)
 	PlayerDataManager.buttons_unlock_changed.connect(_refresh_buttons)
 	PlayerDataManager.money_changed.connect(_on_progress_changed)
 	PlayerDataManager.booster_bought.connect(_on_booster_bought)
 	_refresh_buttons(false)
+
+func _build_peek_row() -> void:
+	peek_row = HBoxContainer.new()
+	peek_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	peek_row.add_theme_constant_override("separation", 8)
+	for owner in [Card.Owner.AI_1, Card.Owner.AI_2]:
+		var button := Button.new()
+		button.text = PEEK_TEXT % GameManager.PLAYER_NAMES[owner]
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(0, PEEK_BUTTON_HEIGHT)
+		button.pressed.connect(_peek.bind(owner))
+		peek_row.add_child(button)
+	confirm_button.get_parent().add_child(peek_row)
+
+func _peek(owner: Card.Owner) -> void:
+	var visualizer = get_tree().get_first_node_in_group(DECK_VISUALIZER_GROUP)
+	if visualizer != null:
+		visualizer.peek_opponent(owner)
 
 func _build_hint_label() -> void:
 	_hint_label = Label.new()
@@ -58,6 +82,7 @@ func open(_looser_ids: Array[int]) -> void:
 	_lift_hand_pointer()
 	show()
 	_refresh_buttons(false)
+	TutorialPopups.tip("peek", peek_row)
 
 func _on_confirm_pressed() -> void:
 	if deck_builder.visible or not _deck_ready():

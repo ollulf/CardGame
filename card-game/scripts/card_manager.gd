@@ -41,6 +41,8 @@ var played_cards_round: Hand = Hand.new()
 var player_deck: Deck
 var AI_1_deck: Deck
 var AI_2_deck: Deck
+var _ai_cards := {}
+var _ai_cards_match := -1
 
 var player_hand: Hand
 var AI_1_hand: Hand
@@ -196,8 +198,18 @@ func load_player_decks():
 		player_cards = _mission_cards(match_number, 0, Card.Owner.HUMAN)
 	player_deck = Deck.new(player_cards)
 	player_deck.move_draw_first_to_top()
-	AI_1_deck = Deck.new(_mission_cards(match_number, 1, Card.Owner.AI_1))
-	AI_2_deck = Deck.new(_mission_cards(match_number, 2, Card.Owner.AI_2))
+	if match_number != _ai_cards_match:
+		_ai_cards_match = match_number
+		_ai_cards = {1: _mission_cards(match_number, 1, Card.Owner.AI_1), 2: _mission_cards(match_number, 2, Card.Owner.AI_2)}
+	AI_1_deck = Deck.new(_fresh_copies(_ai_cards[1], Card.Owner.AI_1))
+	AI_2_deck = Deck.new(_fresh_copies(_ai_cards[2], Card.Owner.AI_2))
+
+func _fresh_copies(cards: Array, owner: Card.Owner) -> Array[Card]:
+	var copies: Array[Card] = []
+	for card: Card in cards:
+		copies.append(card.copy_for(owner))
+	copies.shuffle()
+	return copies
 
 func _mission_cards(match_number: int, seat: int, owner: Card.Owner) -> Array[Card]:
 	var min_rank := Missions.LOWEST_RANK
