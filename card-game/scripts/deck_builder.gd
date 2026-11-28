@@ -38,7 +38,12 @@ const ACCENT_COLOR := Color("ffcf6e")
 const NEW_COLOR := Color("7ed2a0")
 const WARN_COLOR := Color("e5735e")
 const SPECIAL_COLOR := Color("a98bff")
-const DECK_FULL_TEXT := "%d / %d  Take a card out first"
+const DECK_COUNT_TEXT := "%d / %d"
+const DECK_REMOVE_TEXT := "%d / %d — remove %d"
+const DECK_ADD_TEXT := "%d / %d — add %d"
+const CLOSE_TEXT := "Close"
+const CLOSE_REMOVE_TEXT := "Close  (remove %d)"
+const CLOSE_ADD_TEXT := "Close  (add %d)"
 
 const SUIT_COLORS := {
 	Card.Suit.HEARTS: Color("ff6f91"),
@@ -319,11 +324,19 @@ func _rebuild_deck() -> void:
 		_deck_row.add_child(slot)
 	_layout_strip(_deck_row)
 	var count := deck.size()
-	_deck_counter.text = "%d / %d" % [count, Missions.DECK_SIZE]
-	var enough := count >= Missions.DECK_MIN
-	_deck_counter.add_theme_color_override("font_color", NEW_COLOR if enough else WARN_COLOR)
-	_close_button.disabled = not enough
-	_close_button.text = "Close" if enough else "Close  (%d missing)" % (Missions.DECK_MIN - count)
+	var target := Missions.DECK_SIZE
+	var ready := PlayerDataManager.has_active_deck()
+	if ready:
+		_deck_counter.text = DECK_COUNT_TEXT % [count, target]
+		_close_button.text = CLOSE_TEXT
+	elif count > target:
+		_deck_counter.text = DECK_REMOVE_TEXT % [count, target, count - target]
+		_close_button.text = CLOSE_REMOVE_TEXT % (count - target)
+	else:
+		_deck_counter.text = DECK_ADD_TEXT % [count, target, target - count]
+		_close_button.text = CLOSE_ADD_TEXT % (target - count)
+	_deck_counter.add_theme_color_override("font_color", FG_COLOR if ready else WARN_COLOR)
+	_close_button.disabled = not ready
 
 
 func _rebuild_collection() -> void:
@@ -451,11 +464,6 @@ func _on_collection_cell_input(event: InputEvent, card: Card, cell: Control) -> 
 	if _is_left_click(event):
 		accept_event()
 		if not _confirm_touch_pick(cell, card):
-			return
-		if PlayerDataManager.active_deck.size() >= Missions.DECK_MAX:
-			_deck_counter.text = DECK_FULL_TEXT % [Missions.DECK_SIZE, Missions.DECK_SIZE]
-			_deck_counter.add_theme_color_override("font_color", WARN_COLOR)
-			Sfx.play_hover_card()
 			return
 		if PlayerDataManager.move_to_deck(card):
 			_fly_card(cell, card, true)
