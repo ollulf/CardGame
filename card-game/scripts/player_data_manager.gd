@@ -338,6 +338,15 @@ func buy_stamp(index: int) -> int:
 	stamp_offers_changed.emit()
 	return stamp
 
+func return_stamp(stamp: int, index: int) -> void:
+	if stamp == CardStamp.Id.NONE:
+		return
+	var offers := get_stamp_offers()
+	var slot := clampi(index, 0, offers.size()) if index >= 0 else offers.size()
+	offers.insert(slot, stamp)
+	add_money(CardStamp.price(stamp))
+	stamp_offers_changed.emit()
+
 func stampable_cards() -> Array[Card]:
 	var cards: Array[Card] = []
 	for card in active_deck + collection:

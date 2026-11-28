@@ -31,25 +31,43 @@ const NO_CARD_TEXT := "No card can take it"
 const SOLD_OUT_TEXT := "Sold out until the next match"
 const OFFERS_HINT := "Stamps go on common or rare cards, one stamp per card. Tap a stamp, then tap it again to buy it."
 const PICK_TITLE := "Stamp a card"
-const PICK_HINT := "You must put your %s stamp on a card. Tap a card, then tap it again."
-const PICK_CONFIRM_HINT := "Tap the card again to stamp it."
+const PICK_HINT := "Put your %s stamp on a card. Click a card to press it down."
+const BACK_TEXT := "Back"
+const CURSOR_PIXEL := 4.0
+const CURSOR_TILT_DEG := -14.0
+const CURSOR_RAISE := 22.0
+const CURSOR_SHADOW := Color(0.0, 0.0, 0.0, 0.25)
+const CURSOR_SHADOW_OFFSET := Vector2(8, 4)
+const CURSOR_BOB := 2.0
+const CURSOR_BOB_SPEED := 4.0
+const PRESS_TIME := 0.09
+const LIFT_TIME := 0.25
+const CELL_HOVER_SCALE := 1.1
+const CELL_HOVER_LIFT := -8.0
+const CELL_HOVER_TIME := 0.14
 
 var pending_stamp := CardStamp.Id.NONE
 var close_after_pick := false
+var _pending_index := -1
 var _offers_root: Control
 var _pick_root: Control
 var _title: Label
 var _cash_label: Label
 var _hint_label: Label
 var _close_button: Button
+var _back_button: Button
 var _entries: Array[PanelContainer] = []
 var _footers: Array[Label] = []
 var _styles: Array[StyleBoxFlat] = []
 var _sold_out_label: Label
 var _grid: GridContainer
 var _confirm_index := -1
-var _picked_card: Card
-var _picked_cell: Control
+var _hover_cell: Control
+var _cursor: Node2D
+var _cursor_stamp: Sprite2D
+var _cursor_shadow: Sprite2D
+var _cursor_time := 0.0
+var _pressing := false
 var _deny_tween: Tween
 
 
@@ -135,6 +153,66 @@ func _build() -> void:
 	_close_button.pressed.connect(close)
 	add_child(_close_button)
 
+	_back_button = Button.new()
+	_back_button.text = BACK_TEXT
+	_back_button.focus_mode = Control.FOCUS_NONE
+	_back_button.size = Vector2(110, 32)
+	_back_button.position = PANEL_RECT.position + Vector2(20, 18)
+	_back_button.pressed.connect(cancel_pick)
+	_back_button.hide()
+	add_child(_back_button)
+
+	_cursor = Node2D.new()
+	_cursor.z_index = 20
+	_cursor.hide()
+	add_child(_cursor)
+	_cursor_shadow = _cursor_sprite()
+	_cursor_shadow.modulate = CURSOR_SHADOW
+	_cursor_shadow.position = CURSOR_SHADOW_OFFSET
+	_cursor.add_child(_cursor_shadow)
+	_cursor_stamp = _cursor_sprite()
+	_cursor.add_child(_cursor_stamp)
+	set_process(false)
+
+
+func _cursor_sprite() -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2.ONE * CURSOR_PIXEL
+	sprite.offset = Vector2(0, -StampArt.TOOL_SIZE.y * 0.5)
+	sprite.rotation_degrees = CURSOR_TILT_DEG
+	return sprite
+
+
+func _show_cursor(stamp: int) -> void:
+	var texture := StampArt.tool(stamp)
+	_cursor_stamp.texture = texture
+	_cursor_shadow.texture = texture
+	_cursor_stamp.position = Vector2(0, -CURSOR_RAISE)
+	_cursor_stamp.rotation_degrees = CURSOR_TILT_DEG
+	_cursor_shadow.rotation_degrees = CURSOR_TILT_DEG
+	_cursor.modulate = Color.WHITE
+	_cursor_time = 0.0
+	_pressing = false
+	_cursor.global_position = get_global_mouse_position().round()
+	_cursor.show()
+	set_process(true)
+
+
+func _hide_cursor() -> void:
+	_cursor.hide()
+	_pressing = false
+	set_process(false)
+	_set_cell_hover(_hover_cell, false)
+
+
+func _process(delta: float) -> void:
+	if _pressing:
+		return
+	_cursor.global_position = get_global_mouse_position().round()
+	_cursor_time += delta
+	_cursor_stamp.position.y = round(-CURSOR_RAISE + sin(_cursor_time * CURSOR_BOB_SPEED) * CURSOR_BOB)
+
 
 func open() -> void:
 	if pending_stamp != CardStamp.Id.NONE:
@@ -160,6 +238,8 @@ func _show_offers() -> void:
 	_pick_root.hide()
 	_offers_root.show()
 	_close_button.show()
+	_back_button.hide()
+	_hide_cursor()
 	_rebuild_offers()
 
 
@@ -227,6 +307,16 @@ func _build_entry(stamp: int) -> PanelContainer:
 	return entry
 
 
+func _input(event: InputEvent) -> void:
+	if not visible or pending_stamp == CardStamp.Id.NONE:
+		return
+	var is_escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	var is_right_click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
+	if is_escape or is_right_click:
+		get_viewport().set_input_as_handled()
+		cancel_pick()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		accept_event()
@@ -264,6 +354,7 @@ func buy(index: int) -> bool:
 		deny(index, NOT_ENOUGH_MONEY_TEXT)
 		return false
 	pending_stamp = stamp
+	_pending_index = index
 	_show_pick()
 	return true
 
@@ -296,8 +387,9 @@ func _cancel_confirm() -> void:
 	_confirm_index = -1
 
 
-func begin_pick(stamp: int) -> void:
+func begin_pick(stamp: int, offer_index := -1) -> void:
 	pending_stamp = stamp
+	_pending_index = offer_index
 	close_after_pick = true
 	_cancel_confirm()
 	_show_pick()
@@ -310,9 +402,10 @@ func _show_pick() -> void:
 	_hint_label.modulate = Color.WHITE
 	_offers_root.hide()
 	_close_button.hide()
+	_back_button.show()
 	_pick_root.show()
-	_picked_card = null
-	_picked_cell = null
+	_hover_cell = null
+	_show_cursor(pending_stamp)
 	for child in _grid.get_children():
 		child.queue_free()
 	var cards: Array[Card] = []
@@ -346,6 +439,8 @@ func _card_cell(card: Card) -> Control:
 	visual.position = Vector2.ZERO
 	if CardStamp.can_stamp(card):
 		cell.gui_input.connect(_on_cell_input.bind(card, cell))
+		cell.mouse_entered.connect(_on_cell_hover.bind(cell, true))
+		cell.mouse_exited.connect(_on_cell_hover.bind(cell, false))
 	else:
 		cell.modulate = INELIGIBLE_COLOR
 	return cell
@@ -354,27 +449,73 @@ func _card_cell(card: Card) -> Control:
 func _on_cell_input(event: InputEvent, card: Card, cell: Control) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		cell.accept_event()
+		press_onto(card, cell)
+
+
+func _on_cell_hover(cell: Control, on: bool) -> void:
+	if _pressing:
+		return
+	if on:
+		_set_cell_hover(_hover_cell, false)
+		_hover_cell = cell
+		_set_cell_hover(cell, true)
+	elif _hover_cell == cell:
+		_set_cell_hover(cell, false)
+		_hover_cell = null
+
+
+func _set_cell_hover(cell: Control, on: bool) -> void:
+	if cell == null or not is_instance_valid(cell) or cell.get_child_count() == 0:
+		return
+	var visual := cell.get_child(0) as Control
+	cell.pivot_offset = cell.size * 0.5
+	cell.z_index = 1 if on else 0
+	var tween := cell.create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(cell, "scale", Vector2.ONE * (CELL_HOVER_SCALE if on else 1.0), CELL_HOVER_TIME)
+	tween.tween_property(visual, "position:y", CELL_HOVER_LIFT if on else 0.0, CELL_HOVER_TIME)
+
+
+func press_onto(card: Card, cell: Control) -> void:
+	if _pressing or pending_stamp == CardStamp.Id.NONE or not CardStamp.can_stamp(card):
+		return
+	_pressing = true
+	if _hover_cell != cell:
+		_on_cell_hover(cell, true)
+	var visual := cell.get_child(0) as Control
+	_cursor.global_position = get_global_mouse_position().round()
+	var target := _cursor.to_local(visual.get_global_transform_with_canvas() * (visual.size * 0.5))
+	var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(_cursor_stamp, "position", target, PRESS_TIME)
+	tween.tween_property(_cursor_stamp, "rotation_degrees", 0.0, PRESS_TIME)
+	tween.tween_property(_cursor_shadow, "position", target, PRESS_TIME)
+	tween.tween_property(_cursor_shadow, "rotation_degrees", 0.0, PRESS_TIME)
+	tween.chain().tween_callback(func() -> void:
 		Sfx.play_button()
-		pick(card, cell)
+		pick(card, cell))
+	tween.chain().tween_property(_cursor_stamp, "position:y", target.y - CURSOR_RAISE, LIFT_TIME).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_cursor, "modulate:a", 0.0, LIFT_TIME)
+	tween.chain().tween_callback(func() -> void:
+		_cursor_shadow.position = CURSOR_SHADOW_OFFSET
+		if pending_stamp == CardStamp.Id.NONE:
+			_hide_cursor()
+			return
+		_cursor.modulate = Color.WHITE
+		_cursor_stamp.rotation_degrees = CURSOR_TILT_DEG
+		_cursor_shadow.rotation_degrees = CURSOR_TILT_DEG
+		_pressing = false)
 
 
 func pick(card: Card, cell: Control = null) -> bool:
 	if pending_stamp == CardStamp.Id.NONE or not CardStamp.can_stamp(card):
 		return false
-	if cell != null and _picked_card != card:
-		_mark_cell(_picked_cell, false)
-		_picked_card = card
-		_picked_cell = cell
-		_mark_cell(cell, true)
-		_hint_label.text = PICK_CONFIRM_HINT
-		_hint_label.modulate = SELECTED_COLOR
-		return false
 	var stamp := pending_stamp
 	if not PlayerDataManager.apply_stamp(card, stamp):
 		return false
 	pending_stamp = CardStamp.Id.NONE
+	_pending_index = -1
+	_back_button.hide()
 	stamp_applied.emit(card)
-	var stamped_cell := cell if cell != null else _picked_cell
+	var stamped_cell := cell
 	var visual: CardVisual = null
 	if stamped_cell != null and is_instance_valid(stamped_cell) and stamped_cell.get_child_count() > 0:
 		visual = stamped_cell.get_child(0) as CardVisual
@@ -389,22 +530,27 @@ func pick(card: Card, cell: Control = null) -> bool:
 	return true
 
 
+func cancel_pick() -> void:
+	if not visible or _pressing or pending_stamp == CardStamp.Id.NONE:
+		return
+	Sfx.play_button()
+	PlayerDataManager.return_stamp(pending_stamp, _pending_index)
+	pending_stamp = CardStamp.Id.NONE
+	_pending_index = -1
+	_hide_cursor()
+	if close_after_pick:
+		close_after_pick = false
+		hide()
+		closed.emit()
+		return
+	_show_offers()
+
+
 func _finish_pick() -> void:
 	if not visible:
 		return
 	hide()
 	closed.emit()
-
-
-func _mark_cell(cell: Control, active: bool) -> void:
-	if cell == null or not is_instance_valid(cell):
-		return
-	cell.scale = Vector2.ONE * (1.12 if active else 1.0)
-	cell.pivot_offset = cell.size * 0.5
-	cell.z_index = 1 if active else 0
-	var visual := cell.get_child(0) as CardVisual
-	if visual != null:
-		visual.set_playable(active)
 
 
 func _ignore_mouse(node: Node) -> void:
