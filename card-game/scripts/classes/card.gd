@@ -32,9 +32,11 @@ enum Suit {
 	SMOKE
 }
 
+const EFFECT_FORBIDDEN_SUITS := {CardEffect.Id.TRUMP: [Suit.SMOKE, Suit.ALK]}
+
 func _init(suit: Suit, rank: int, owner : Owner, is_played: bool, effect : CardEffect.Id = CardEffect.Id.NONE, stamp : CardStamp.Id = CardStamp.Id.NONE):
 	self.suit = suit
-	self.effect = effect
+	self.effect = effect_for_suit(effect, suit)
 	self.stamp = stamp
 	printed_rank = rank
 	base_rank = CardStamp.apply_rank(stamp, rank)
@@ -94,3 +96,18 @@ func string_info() -> String:
 
 func remove():
 	removed.emit()
+
+func copy_lowered() -> bool:
+	return copying and buff_parts.any(func(part: Dictionary) -> bool: return int(part.get("amount", 0)) < 0)
+
+static func effect_fits(effect: int, suit: int) -> bool:
+	return not suit in EFFECT_FORBIDDEN_SUITS.get(effect, [])
+
+static func effect_for_suit(effect: int, suit: int) -> CardEffect.Id:
+	if effect_fits(effect, suit):
+		return effect as CardEffect.Id
+	var options: Array = []
+	for id in CardEffect.Id.values():
+		if id != CardEffect.Id.NONE and effect_fits(id, suit):
+			options.append(id)
+	return options.pick_random() if not options.is_empty() else CardEffect.Id.NONE

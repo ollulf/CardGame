@@ -60,6 +60,8 @@ static func amount_color(amount: int) -> Color:
 
 static func rank_color(card: Card) -> Color:
 	if card.copying:
+		if card.copy_lowered():
+			return DOWN_COLOR
 		return UP_COLOR
 	return amount_color(card.rank - card.base_rank)
 
