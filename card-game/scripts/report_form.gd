@@ -18,7 +18,9 @@ const PROMPTS := {Kind.BUG: "What happened?", Kind.FEEDBACK: "Your feedback"}
 const HINTS := {Kind.BUG: "What did you do, and what went wrong?", Kind.FEEDBACK: "What do you like, what bugs you?"}
 const THANKS_TEXT := "Saved. Thanks!"
 const SEND_TEXT := "Send"
-const CANCEL_TEXT := "Cancel"
+const CANCEL_TEXT := "Close"
+const KIND_LABELS := ["Bug", "Feedback"]
+const KEEP_KIND := -1
 const MORE_TEXT := "More options"
 const LESS_TEXT := "Fewer options"
 
@@ -39,6 +41,7 @@ var _save_toggle: CheckButton
 var _log_toggle: CheckButton
 var _importance_group := ButtonGroup.new()
 var _mood_group := ButtonGroup.new()
+var _kind_group := ButtonGroup.new()
 var _send_button: Button
 var _cancel_button: Button
 var _thanks: Label
@@ -55,7 +58,7 @@ static func is_open() -> bool:
 	return _instance != null and is_instance_valid(_instance) and _instance.visible
 
 
-static func open_form(form_kind: Kind) -> void:
+static func open_form(form_kind: int = KEEP_KIND) -> void:
 	if _instance == null or not is_instance_valid(_instance):
 		_instance = ReportForm.new()
 		(Engine.get_main_loop() as SceneTree).root.add_child(_instance)
@@ -73,6 +76,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_build()
+	_reset_fields()
 	hide()
 
 
@@ -85,10 +89,11 @@ func _input(event: InputEvent) -> void:
 		close()
 
 
-func _open(form_kind: Kind) -> void:
+func _open(form_kind: int) -> void:
 	if visible or _opening:
 		return
-	kind = form_kind
+	if form_kind != KEEP_KIND:
+		_set_kind(form_kind)
 	InteractionManager.cancel_press()
 	_was_blocked = InteractionManager.is_table_blocked()
 	InteractionManager.set_table_blocked(true)
@@ -97,7 +102,9 @@ func _open(form_kind: Kind) -> void:
 	_opening = true
 	await _grab_screenshot()
 	_opening = false
-	_reset_fields()
+	_thanks.hide()
+	_on_text_changed()
+	_cancel_button.disabled = false
 	_lift_pointer()
 	show()
 	_content.modulate.a = 0.0
@@ -139,12 +146,8 @@ func _grab_screenshot() -> void:
 
 
 func _reset_fields() -> void:
-	_title.text = TITLES[kind]
-	_prompt.text = PROMPTS[kind].to_upper()
-	_text.placeholder_text = HINTS[kind]
+	_set_kind(Kind.BUG)
 	_text.text = ""
-	_bug_box.visible = kind == Kind.BUG
-	_feedback_box.visible = kind == Kind.FEEDBACK
 	_options_box.visible = false
 	_more_button.text = MORE_TEXT
 	_shot_toggle.button_pressed = true
@@ -156,6 +159,17 @@ func _reset_fields() -> void:
 	_thanks.hide()
 	_send_button.disabled = true
 	_cancel_button.disabled = false
+
+
+func _set_kind(form_kind: int) -> void:
+	kind = form_kind as Kind
+	for index in _kind_group.get_buttons().size():
+		_kind_group.get_buttons()[index].set_pressed_no_signal(index == kind)
+	_title.text = TITLES[kind]
+	_prompt.text = PROMPTS[kind].to_upper()
+	_text.placeholder_text = HINTS[kind]
+	_bug_box.visible = kind == Kind.BUG
+	_feedback_box.visible = kind == Kind.FEEDBACK
 
 
 func _on_text_changed() -> void:
@@ -180,6 +194,7 @@ func _on_send() -> void:
 	_thanks.show()
 	await get_tree().create_timer(THANKS_TIME, true, false, true).timeout
 	close()
+	_reset_fields()
 
 
 func build_report() -> Dictionary:
@@ -273,6 +288,9 @@ func _build() -> void:
 	_title.theme_type_variation = &"HeadlineLabel"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_title)
+	box.add_child(_choice_row(KIND_LABELS, _kind_group, false))
+	for index in _kind_group.get_buttons().size():
+		_kind_group.get_buttons()[index].toggled.connect(func(on: bool) -> void: if on: _set_kind(index))
 	_prompt = _caps("")
 	box.add_child(_prompt)
 	_text = TextEdit.new()

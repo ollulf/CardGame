@@ -53,7 +53,7 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(ReportForm.ACTION, false, true):
 		get_viewport().set_input_as_handled()
-		ReportForm.open_form(ReportForm.Kind.BUG)
+		ReportForm.open_form()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
 		return
