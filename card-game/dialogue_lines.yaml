@@ -309,11 +309,6 @@ match: 3
 			2: *Prost*, *{player}*! First one's the hardest.
 			1: First one's the easiest. It's the twentieth that's hard.
 
-		when: round_by_you
-		lines:
-			1: *{player}* is buying! I like this one, *Manfred*.
-			2: You like everybody who's buying.
-
 		when: bought_cigs
 		lines:
 			1: Your own pack! Look, *Manfred*, they grow up so fast.
@@ -335,6 +330,11 @@ match: 4
 		lines:
 			1: Ooh. Lend us one? I'll pay you back.
 			2: He won't.
+
+		when: round_by_you
+		lines:
+			1: *{player}* is ordering! I like this one, *Manfred*.
+			2: You like everybody who orders.
 
 match: 5
 	dialogues:
@@ -413,7 +413,7 @@ match: any
 
 		when: round_by_you
 		lines:
-			2: *{player}*'s buying! *Bernd*, act surprised.
+			2: *{player}*'s round! *Bernd*, act surprised.
 			1: I'm not surprised. I'm *thirsty*.
 
 		when: round_by_you
@@ -458,8 +458,8 @@ match: any
 
 		when: bought_cigs
 		lines:
-			2: Machine took your money? It takes his every night.
-			1: We have an understanding, the machine and me.
+			2: Free *cigarettes*? The machine never gives *Bernd* anything for free.
+			1: We have an understanding. I pay, it keeps the change.
 
 		when: bought_stamp
 		lines:
