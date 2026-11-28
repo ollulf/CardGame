@@ -121,6 +121,7 @@ func play_match(m: int) -> int:
 
 
 func _on_played(card: Dictionary, seat: int, hands: Array, decks: Array) -> void:
+	var undrunk := _undrunk(card, seat)
 	match card["effect"]:
 		CardEffect.Id.DRAW:
 			if not decks[seat].is_empty():
@@ -130,7 +131,7 @@ func _on_played(card: Dictionary, seat: int, hands: Array, decks: Array) -> void
 		CardEffect.Id.TRUMP:
 			if card["suit"] < ALK:
 				trump = card["suit"]
-	last_rank[seat] = card["eff"]
+	last_rank[seat] = undrunk
 
 
 func _is_trump(card: Dictionary) -> bool:
@@ -140,7 +141,7 @@ func _is_trump(card: Dictionary) -> bool:
 func _rank(card: Dictionary, seat: int) -> int:
 	var rank: int = card["rank"]
 	if card["effect"] == CardEffect.Id.COPY and last_rank[seat] >= 0:
-		return last_rank[seat]
+		return _drunk(last_rank[seat], card["suit"])
 	if card["suit"] == SMOKE:
 		rank += smoke_bonus[seat]
 	if card["suit"] == ALK:
@@ -236,3 +237,18 @@ func _offers(visit: int) -> Array:
 				pool.erase(i)
 				break
 	return picked
+
+
+func _drunk(rank: int, suit: int) -> int:
+	if suit == ALK:
+		return rank + drinks
+	return maxi(rank - drinks, mini(rank, 1))
+
+
+func _undrunk(card: Dictionary, seat: int) -> int:
+	if card["effect"] == CardEffect.Id.COPY and last_rank[seat] >= 0:
+		return last_rank[seat]
+	var rank: int = card["rank"]
+	if card["suit"] == SMOKE:
+		rank += smoke_bonus[seat]
+	return rank + suit_bonus[seat].get(card["suit"], 0)

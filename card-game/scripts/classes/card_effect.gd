@@ -10,6 +10,7 @@ enum Id {
 }
 
 const TRUMP_LASTS_WHOLE_MATCH := false
+const DRINK_PART_KINDS := ["drink_penalty", "drink_bonus"]
 
 const WORDS := {
 	Id.DRAW: "DRAW",
@@ -144,7 +145,11 @@ static func copied_rank(card: Card, player_id: int) -> int:
 	var last: Card = CardManager.last_played_by.get(player_id)
 	if last == null:
 		return -1
-	return CardStamp.apply_rank(card.stamp, last.rank)
+	var value := last.rank
+	for part in last.buff_parts:
+		if part.get("kind") in DRINK_PART_KINDS:
+			value -= int(part.get("amount", 0))
+	return CardStamp.apply_rank(card.stamp, value)
 
 
 static func ai_discount(card: Card, player_id: int) -> float:

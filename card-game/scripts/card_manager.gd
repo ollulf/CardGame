@@ -154,11 +154,12 @@ func apply_buffs(player_id: int) -> void:
 		var parts: Array[Dictionary] = []
 		var copied := CardEffect.copied_rank(card, player_id)
 		if copied >= 0:
-			var copy_changed := card.rank != copied or not card.copying or not card.buff_parts.is_empty()
+			var copy_target := _apply_drinks(card, copied, mini(copied, 1), parts, drink_penalty, drink_bonus, drink_rounds)
+			var copy_changed := card.rank != copy_target or not card.copying or card.buff_parts != parts
 			card.buff_parts = parts
 			card.copying = true
 			if copy_changed:
-				card.rank = copied
+				card.rank = copy_target
 				card.apply_modifiers()
 			continue
 		card.copying = false
@@ -167,15 +168,7 @@ func apply_buffs(player_id: int) -> void:
 		if card.suit == Card.Suit.SMOKE and smoke_bonus != 0:
 			target += smoke_bonus
 			parts.append({"kind": "smoke", "amount": smoke_bonus, "count": cigarettes})
-		if card.suit == Card.Suit.ALK:
-			target += drink_bonus
-			if drink_bonus != 0:
-				parts.append({"kind": "drink_bonus", "amount": drink_bonus, "count": drink_rounds})
-		else:
-			var lowered := maxi(target - drink_penalty, floor_rank)
-			if drink_penalty != 0 and target > 0:
-				parts.append({"kind": "drink_penalty", "amount": lowered - target, "count": drink_rounds, "capped": lowered - target != -drink_penalty, "floor": floor_rank})
-			target = lowered
+		target = _apply_drinks(card, target, floor_rank, parts, drink_penalty, drink_bonus, drink_rounds)
 		var suit_extra := suit_bonus(player_id, card.suit)
 		if suit_extra != 0:
 			parts.append({"kind": "suit_up", "amount": suit_extra, "count": suit_extra})
@@ -185,6 +178,16 @@ func apply_buffs(player_id: int) -> void:
 		if changed:
 			card.rank = target
 			card.apply_modifiers()
+
+func _apply_drinks(card: Card, target: int, floor_rank: int, parts: Array[Dictionary], drink_penalty: int, drink_bonus: int, drink_rounds: int) -> int:
+	if card.suit == Card.Suit.ALK:
+		if drink_bonus != 0:
+			parts.append({"kind": "drink_bonus", "amount": drink_bonus, "count": drink_rounds})
+		return target + drink_bonus
+	var lowered := maxi(target - drink_penalty, floor_rank)
+	if drink_penalty != 0 and target > 0:
+		parts.append({"kind": "drink_penalty", "amount": lowered - target, "count": drink_rounds, "capped": lowered - target != -drink_penalty, "floor": floor_rank})
+	return lowered
 
 func load_player_decks():
 	var match_number := DialogueManager.upcoming_match()

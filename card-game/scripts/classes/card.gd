@@ -94,3 +94,6 @@ func string_info() -> String:
 
 func remove():
 	removed.emit()
+
+func copy_lowered() -> bool:
+	return copying and buff_parts.any(func(part: Dictionary) -> bool: return int(part.get("amount", 0)) < 0)
