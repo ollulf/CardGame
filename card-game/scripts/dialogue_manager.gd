@@ -6,14 +6,14 @@ signal closed
 const SPEECH_BUBBLE := preload("res://scenes/speech_bubble.tscn")
 const SEAT_COUNT := 3
 const SEAT_OFFSETS := [Vector2(-276, -18), Vector2(66, 0), Vector2(-66, 0)]
-const TRIGGERS := ["match_start", "round_start", "turn_start", "turn_end", "round_end", "match_won", "match_lost", "run_lost", "alk_played", "tie_played", "round_tie", "run_won", "first_smoke", "smoked", "first_drink", "round_by_you", "round_by_bernd", "round_by_manfred", "bought_cigs", "bought_booster", "bought_stamp", "sold_to_horst", "special_played", "stamp_played"]
+const TRIGGERS := ["match_start", "round_start", "turn_start", "turn_end", "round_end", "match_won", "match_lost", "run_lost", "alk_played", "tie_played", "round_tie", "run_won", "first_smoke", "smoked", "first_drink", "round_by_you", "round_by_bernd", "round_by_manfred", "bought_cigs", "bought_stamp", "sold_to_horst", "special_played", "stamp_played"]
 const ONCE_PER_MATCH_TRIGGERS := ["alk_played", "tie_played", "smoked", "round_by_you", "round_by_bernd", "round_by_manfred"]
 const CARD_LINE_KEY := "card_line"
 const CARD_LINE_CHANCE := 0.35
 const ONCE_PER_RUN_TRIGGERS := ["round_tie", "first_smoke", "first_drink"]
-const VARIANT_TRIGGERS := ["first_smoke", "smoked", "first_drink", "round_by_you", "round_by_bernd", "round_by_manfred", "bought_cigs", "bought_booster", "bought_stamp", "sold_to_horst", "special_played", "stamp_played"]
+const VARIANT_TRIGGERS := ["first_smoke", "smoked", "first_drink", "round_by_you", "round_by_bernd", "round_by_manfred", "bought_cigs", "bought_stamp", "sold_to_horst", "special_played", "stamp_played"]
 const ROUND_TRIGGER_BY_SEAT := ["round_by_you", "round_by_bernd", "round_by_manfred"]
-const PURCHASE_TRIGGERS := ["bought_cigs", "sold_to_horst", "bought_stamp", "bought_booster"]
+const PURCHASE_TRIGGERS := ["bought_cigs", "sold_to_horst", "bought_stamp"]
 const ROUND_TRIGGERS := ["round_start", "turn_start", "turn_end", "round_end"]
 const TURN_TRIGGERS := ["turn_start", "turn_end"]
 const CARD_TRIGGER_FILTERS := {"special_played": "effect", "stamp_played": "stamp"}

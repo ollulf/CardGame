@@ -50,7 +50,6 @@ func _ready() -> void:
 	booster_window = BoosterWindow.new()
 	add_child(booster_window)
 	PlayerDataManager.booster_bought.connect(booster_window.open)
-	PlayerDataManager.booster_bought.connect(_note_purchase.bind("bought_booster").unbind(1))
 	booster_window.finished.connect(PlayerDataManager.mark_booster_collected)
 	booster_window.finished.connect(_refresh_counter)
 	stamp_shop = StampShop.new()
