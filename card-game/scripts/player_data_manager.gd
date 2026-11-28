@@ -290,7 +290,7 @@ func init_active_deck(cards: Array[Card]) -> void:
 	deck_changed.emit()
 
 func move_to_deck(card: Card) -> bool:
-	if active_deck.size() >= Missions.DECK_MAX or not collection.has(card):
+	if not collection.has(card):
 		return false
 	collection.erase(card)
 	active_deck.append(card)

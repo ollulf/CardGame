@@ -71,7 +71,7 @@ const DEFAULT_TIPS := {
 	},
 	"deck_size": {
 		"title": "Your deck",
-		"text": "A deck holds exactly *{max} cards*. Tap a card to take it out, then tap a new one to swap it in.",
+		"text": "A deck holds exactly *{max} cards*. Tap cards to move them in or out; you can go on once it has exactly *{max}*.",
 	},
 	"drinks": {
 		"title": "Round of drinks",

@@ -60,7 +60,7 @@ func open(_looser_ids: Array[int]) -> void:
 	_refresh_buttons(false)
 
 func _on_confirm_pressed() -> void:
-	if deck_builder.visible:
+	if deck_builder.visible or not _deck_ready():
 		return
 	hide()
 	GameManager.hint_message.emit("")
