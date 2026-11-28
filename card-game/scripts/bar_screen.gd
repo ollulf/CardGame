@@ -9,8 +9,10 @@ const WAIT_TEXT := "Wait..."
 const NO_CARD_TEXT := "No card can take it"
 const STAMPS_LOCKED_TEXT := "Stamps: between matches only"
 const ROUND_ORDERED_TEXT := "Round ordered!"
-const SMOKES_TEXT := "Buy cigarettes (%d$)"
-const DRINKS_TEXT := "Round of drinks (%d$)"
+const FREE_PICK_TEXT := "Free item: pick one per match."
+const PICKED_TEXT := "Free item already picked for this match."
+const HELD_TEXT := "Yours. Order it from the bar during the match."
+const SERVE_TEXT := "Your round. Tap to order it now."
 const MATCH_TEXT := "Match %d of %d"
 const DENY_COLOR := Color(1.0, 0.35, 0.3)
 
@@ -60,6 +62,7 @@ func _ready() -> void:
 	PlayerDataManager.money_changed.connect(_on_money_changed)
 	PlayerDataManager.stamp_offers_changed.connect(_refresh_counter)
 	PlayerDataManager.booster_offers_changed.connect(_refresh_counter)
+	PlayerDataManager.free_pick_changed.connect(_refresh_counter)
 	_refresh_cash()
 
 
@@ -86,8 +89,10 @@ func _show_bar() -> void:
 	var first_pack := counter.first_booster_sprite()
 	if first_pack != null:
 		TutorialPopups.tip("boosters", first_pack)
-	if counter.drinks.visible:
-		TutorialPopups.tip("drinks", counter.drinks)
+	if counter.smokes.visible and PlayerDataManager.has_free_pick():
+		TutorialPopups.tip("free_item", counter.smokes.sprite)
+	if counter.drinks.visible and PlayerDataManager.is_drink_pick_open():
+		TutorialPopups.tip("drinks", counter.drinks.sprite)
 	var first_stamp := counter.first_stamp_item()
 	if PlayerDataManager.are_stamps_available() and not GameManager.match_active and first_stamp != null:
 		TutorialPopups.tip("stamps", first_stamp)
@@ -122,12 +127,27 @@ func _refresh_counter() -> void:
 		stamp_offers = PlayerDataManager.get_stamp_offers()
 	counter.show_stamps(stamp_offers, GameManager.match_active, STAMPS_LOCKED_TEXT)
 	counter.show_boosters(PlayerDataManager.get_booster_offers())
-	var cigs := PlayerDataManager.is_cig_machine_available()
-	counter.show_smokes(cigs, SMOKES_TEXT % PlayerDataManager.CIGARETTE_PACK_PRICE)
-	var drink_text := ROUND_ORDERED_TEXT if _round_ordered else DRINKS_TEXT % PlayerDataManager.DRINK_ROUND_PRICE
-	counter.show_drinks(PlayerDataManager.is_round_of_drinks_available(), drink_text, _round_ordered)
+	_refresh_items()
 	var screen := _deck_screen()
 	deck_button.visible = screen != null and screen.can_edit_deck()
+
+
+func _refresh_items() -> void:
+	var open := PlayerDataManager.are_free_items_open()
+	var free := PlayerDataManager.has_free_pick()
+	var pick_state := BarCounter.ItemState.OPEN if free else BarCounter.ItemState.TAKEN
+	var pick_note := FREE_PICK_TEXT if free else PICKED_TEXT
+	counter.show_smokes(pick_state if open else BarCounter.ItemState.HIDDEN, pick_note)
+	if _round_ordered:
+		counter.show_drinks(BarCounter.ItemState.TAKEN, ROUND_ORDERED_TEXT)
+	elif PlayerDataManager.held_drink_rounds > 0 and GameManager.match_active:
+		counter.show_drinks(BarCounter.ItemState.OPEN, SERVE_TEXT)
+	elif PlayerDataManager.held_drink_rounds > 0:
+		counter.show_drinks(BarCounter.ItemState.TAKEN, HELD_TEXT)
+	elif PlayerDataManager.is_drink_pick_open():
+		counter.show_drinks(pick_state, pick_note)
+	else:
+		counter.show_drinks(BarCounter.ItemState.HIDDEN, "")
 
 
 func _on_stamp_clicked(index: int) -> void:
@@ -153,17 +173,17 @@ func _on_booster_clicked(index: int) -> void:
 
 
 func _on_smokes_clicked() -> void:
-	if not PlayerDataManager.is_cig_machine_available():
+	if not PlayerDataManager.are_free_items_open():
 		return
 	if _machine_busy:
 		counter.smokes.deny(WAIT_TEXT)
 		return
-	if not PlayerDataManager.buy_cigarettes():
-		counter.smokes.deny(NOT_ENOUGH_MONEY_TEXT)
-		_flash_cash(DENY_COLOR)
+	if not PlayerDataManager.pick_cigarettes():
+		counter.smokes.deny(PICKED_TEXT)
 		return
 	_machine_busy = true
 	_note_purchase("bought_cigs")
+	_refresh_counter()
 	var length := Sfx.play_cig_machine()
 	await get_tree().create_timer(length, true).timeout
 	PlayerDataManager.deliver_cigarettes()
@@ -174,11 +194,14 @@ func _on_drinks_clicked() -> void:
 	if _round_ordered:
 		counter.drinks.deny(ROUND_ORDERED_TEXT)
 		return
-	if not PlayerDataManager.buy_round_of_drinks():
-		counter.drinks.deny(NOT_ENOUGH_MONEY_TEXT)
-		_flash_cash(DENY_COLOR)
+	if PlayerDataManager.held_drink_rounds > 0:
+		if not PlayerDataManager.use_held_round_of_drinks():
+			counter.drinks.deny(HELD_TEXT)
+			return
+		_round_ordered = true
+	elif not PlayerDataManager.pick_round_of_drinks():
+		counter.drinks.deny(PICKED_TEXT)
 		return
-	_round_ordered = true
 	_refresh_counter()
 
 

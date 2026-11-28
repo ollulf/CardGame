@@ -75,7 +75,11 @@ const DEFAULT_TIPS := {
 	},
 	"drinks": {
 		"title": "Round of drinks",
-		"text": "At the bar a *round of drinks* costs *{drink_price}$*. Everyone drinks: drinking cards *+1*, all others *-1* for the match.",
+		"text": "Pick a *round of drinks* as your free item, then order it from the bar during the match. Everyone drinks: drinking cards *+1*, all others *-1*.",
+	},
+	"free_item": {
+		"title": "Free item",
+		"text": "Pick *one free item* each match. For now that is a *pack of cigarettes*.",
 	},
 	"stamps": {
 		"title": "Stamps",

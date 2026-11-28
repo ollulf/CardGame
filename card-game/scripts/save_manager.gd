@@ -139,6 +139,8 @@ static func state_from_data(data: Dictionary):
 	state["horst_deals"] = maxi(0, _int(data.get("horst_deals"), 0))
 	state["horst_deals_match"] = maxi(0, _int(data.get("horst_deals_match"), 0))
 	state["horst_offer_used"] = data.get("horst_offer_used") == true
+	state["free_pick_match"] = maxi(0, _int(data.get("free_pick_match"), 0))
+	state["held_drink_rounds"] = maxi(0, _int(data.get("held_drink_rounds"), 0))
 	var tutorial = data.get("tutorial", {})
 	if not tutorial is Dictionary:
 		tutorial = {}

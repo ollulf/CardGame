@@ -72,7 +72,7 @@ func play_match(m: int) -> int:
 	for seat in 3:
 		var cigs := Missions.cigarette_limit(m, seat)
 		if seat == 0:
-			cigs = 3 if m == 2 else 6
+			cigs = PlayerDataManager.CIGARETTES_PER_PACK
 		var cap := 99 if seat == 0 else PlayerDataManager.MAX_SMOKE_BONUS
 		smoke_bonus.append(clampi(cigs / 3, 0, cap) if cigs >= 0 else cap)
 	var starter := randi_range(0, 2)

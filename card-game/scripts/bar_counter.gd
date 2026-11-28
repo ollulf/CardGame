@@ -29,7 +29,13 @@ const ITEMS_MAT := Rect2(880, 40, 248, 520)
 const ITEM_SLOTS := [Vector2(1004, 150), Vector2(1004, 390)]
 const COASTER_OFFSET := Vector2(0, 22)
 const DRINKS_TITLE := "Round of drinks"
-const DRINKS_DESCRIPTION := "Everyone at the table drinks: drinking cards +1, all others -1 for the match."
+const DRINKS_DESCRIPTION := "Everyone at the table drinks: drinking cards +1, all others -1 for the match. Keep it and order it from the bar during the match."
+const SMOKES_TITLE := "Pack of cigarettes"
+const SMOKES_DESCRIPTION := "A fresh pack: %d cigarettes for your table."
+const TAKEN_TINT := Color(0.55, 0.55, 0.6)
+const FREE_NOTE_COLOR := "7ed2a0"
+
+enum ItemState { HIDDEN, OPEN, TAKEN }
 const PACK_SIZE := Vector2(86, 160)
 const SLIP_SIZE := Vector2i(46, 52)
 const HOVER_LIFT := Vector2(0, -10)
@@ -44,14 +50,12 @@ const SOLD_OUT_QUIET_MSEC := 400
 var stamp_items: Array[CigaretteMachine] = []
 var booster_items: Array[CigaretteMachine] = []
 var smokes: CigaretteMachine
-var _smokes_extras: Array[Label] = []
 var drinks: CigaretteMachine
 var match_label: Label
 var _stamp_tags: Array[Label] = []
 var _booster_tags: Array[Label] = []
 var _coaster: TextureRect
 var _drinks_note := ""
-var _drinks_tag: Label
 var _booster_offers: Array[int] = []
 var _stamp_offers: Array[int] = []
 var _stamps_locked_text := ""
@@ -61,7 +65,9 @@ var _hover_time := 0.0
 var shop_tooltip: ShopTooltip
 var _booster_signs: Array[Control] = []
 var _stamps_sign: Control
-var _items_sign: Control
+var _smokes_sign: Control
+var _drinks_sign: Control
+var _smokes_note := ""
 var _sold_out_quiet_until := 0
 
 static var _slip_cache := {}
@@ -90,7 +96,8 @@ func _ready() -> void:
 	for i in BOOSTER_SLOTS.size():
 		_booster_signs.append(_sold_out_sign(BOOSTER_SLOTS[i], BOOSTER_TILT[i]))
 	_stamps_sign = _sold_out_sign(STAMP_MAT.get_center() + Vector2(0, 10), STAMP_TILT[0])
-	_items_sign = _sold_out_sign(ITEM_SLOTS[0], -4.0)
+	_smokes_sign = _sold_out_sign(ITEM_SLOTS[0], -4.0)
+	_drinks_sign = _sold_out_sign(ITEM_SLOTS[1], 3.0)
 	shop_tooltip = ShopTooltip.new()
 	add_child(shop_tooltip)
 
@@ -135,23 +142,25 @@ func show_boosters(offers: Array[int]) -> void:
 	_refresh_hover_tip()
 
 
-func show_smokes(available: bool, label_text: String) -> void:
-	smokes.visible = available
-	_set_sold_out(_items_sign, not available)
-	for extra in _smokes_extras:
-		extra.visible = available
-	smokes.set_label_text(label_text)
-
-
-func show_drinks(available: bool, label_text: String, ordered := false) -> void:
-	drinks.visible = available
-	_coaster.visible = available
-	_drinks_tag.visible = available
-	drinks.set_label_text(label_text)
-	_drinks_note = label_text if ordered else ""
-	if not available:
-		_end_hover_if(drinks)
+func show_smokes(state: int, note: String) -> void:
+	_show_item(smokes, _smokes_sign, state)
+	_smokes_note = note
 	_refresh_hover_tip()
+
+
+func show_drinks(state: int, note: String) -> void:
+	_show_item(drinks, _drinks_sign, state)
+	_coaster.visible = state != ItemState.HIDDEN
+	_drinks_note = note
+	_refresh_hover_tip()
+
+
+func _show_item(item: CigaretteMachine, sign: Control, state: int) -> void:
+	item.visible = state != ItemState.HIDDEN
+	item.sprite.modulate = TAKEN_TINT if state == ItemState.TAKEN else Color.WHITE
+	_set_sold_out(sign, state == ItemState.TAKEN)
+	if state == ItemState.HIDDEN:
+		_end_hover_if(item)
 
 
 func first_stamp_item() -> CanvasItem:
@@ -277,9 +286,7 @@ func _build_smokes(center: Vector2) -> void:
 	smokes.sprite.pivot_offset = size_px * 0.5
 	smokes.sprite.rotation_degrees = 8.0
 	smokes.clicked.connect(smokes_clicked.emit)
-	_smokes_extras.append(_label("Smokes", center + Vector2(-80, 46), 15, TEXT, 160))
-	_smokes_extras.append(_tag(center + Vector2(0, 84)))
-	_smokes_extras[1].text = "%d$" % PlayerDataManager.CIGARETTE_PACK_PRICE
+	_add_hover(smokes, 8.0, _smokes_tip)
 
 
 func _build_drinks(center: Vector2) -> void:
@@ -300,18 +307,26 @@ func _build_drinks(center: Vector2) -> void:
 	drinks.sprite.pivot_offset = size_px * 0.5
 	drinks.clicked.connect(drinks_clicked.emit)
 	_add_hover(drinks, 0.0, _drinks_tip)
-	_drinks_tag = _tag(center + Vector2(0, 84))
-	_drinks_tag.text = "%d$" % PlayerDataManager.DRINK_ROUND_PRICE
+
+
+func _smokes_tip() -> Array:
+	if not smokes.visible:
+		return []
+	return [SMOKES_TITLE, _with_note(SMOKES_DESCRIPTION % PlayerDataManager.CIGARETTES_PER_PACK, _smokes_note, smokes)]
 
 
 func _drinks_tip() -> Array:
 	if not drinks.visible:
 		return []
-	var body := ShopTooltip.highlight_numbers(DRINKS_DESCRIPTION)
-	if _drinks_note != "":
-		body += "
-[color=#%s]%s[/color]" % [ShopTooltip.LOCKED, _drinks_note]
-	return [DRINKS_TITLE, body]
+	return [DRINKS_TITLE, _with_note(DRINKS_DESCRIPTION, _drinks_note, drinks)]
+
+
+func _with_note(text: String, note: String, item: CigaretteMachine) -> String:
+	var body := ShopTooltip.highlight_numbers(text)
+	if note != "":
+		var color := ShopTooltip.LOCKED if item.sprite.modulate == TAKEN_TINT else FREE_NOTE_COLOR
+		body += "\n[color=#%s]%s[/color]" % [color, note]
+	return body
 
 
 func _item(size_px: Vector2, pos: Vector2) -> CigaretteMachine:

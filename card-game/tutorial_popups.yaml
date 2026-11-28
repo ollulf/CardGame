@@ -69,9 +69,14 @@ id: deck_size
 	text: A deck holds exactly *{max} cards*. Tap cards to move them in or out; you can go on once it has exactly *{max}*.
 
 id: drinks
-	when: first visit to the bar ({drink_price} is the price of a round)
+	when: first bar visit where drinks can be picked (after match 3)
 	title: Round of drinks
-	text: At the bar a *round of drinks* costs *{drink_price}$*. Everyone drinks: drinking cards *+1*, all others *-1* for the match.
+	text: Pick a *round of drinks* as your free item, then order it from the bar during the match. Everyone drinks: drinking cards *+1*, all others *-1*.
+
+id: free_item
+	when: first bar visit with a free item (after match 1)
+	title: Free item
+	text: Pick *one free item* each match. For now that is a *pack of cigarettes*.
 
 id: alk
 	when: first drinking card is played
