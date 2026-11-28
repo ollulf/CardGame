@@ -76,13 +76,13 @@ func play_match(m: int) -> int:
 		var cap := 99 if seat == 0 else PlayerDataManager.MAX_SMOKE_BONUS
 		smoke_bonus.append(clampi(cigs / 3, 0, cap) if cigs >= 0 else cap)
 	var starter := randi_range(0, 2)
+	trump = randi_range(0, Card.Suit.CLUBS)
 	for round_index in 8:
 		if round_index > 0 and m >= PlayerDataManager.DRINK_ROUND_FROM_MATCH:
 			for seat in [1, 2]:
 				if budgets[seat] >= PlayerDataManager.DRINK_ROUND_PRICE and randf() < 0.5:
 					budgets[seat] -= PlayerDataManager.DRINK_ROUND_PRICE
 					drinks += 1
-		trump = randi_range(0, Card.Suit.CLUBS)
 		var hands := [[], [], []]
 		for seat in 3:
 			for i in CardManager.HAND_SIZE:
