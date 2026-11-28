@@ -84,15 +84,26 @@ func show_text(title: String, body: String, anchor: Rect2) -> void:
 static func describe(booster: Dictionary, match_number: int) -> String:
 	var count := int(booster.get("cards", 0))
 	var specials := mini(int(booster.get("specials", 0)), count)
+	if BoosterWindow.special_effects().is_empty():
+		specials = 0
+	var normal := count - specials
 	var low := BoosterWindow.lowest_rank(booster, match_number)
 	var high := clampi(int(booster.get("max_rank", BoosterWindow.MAX_RANK)), low, BoosterWindow.MAX_RANK)
 	var ranks := str(low) if low == high else "%d%s%s-%s%s%d" % [low, NO_BREAK, WORD_JOIN, WORD_JOIN, NO_BREAK, high]
-	var text := "Contains %s cards of suit %s" % [_number(str(count)), _suit_list(booster, match_number)]
-	if specials >= count and count > 0:
-		text += ", %s" % _special("all" + NO_BREAK + "special")
+	var suits := _suit_list(booster, match_number)
+	var special_text := _special("%d%s%s" % [specials, NO_BREAK, _plural("special" + NO_BREAK + "card", specials)])
+	var text := ""
+	if normal > 0 and specials > 0:
+		text = "Contains %s%s%s of suit %s and %s" % [_number(str(normal)), NO_BREAK, _plural("card", normal), suits, special_text]
 	elif specials > 0:
-		text += ", and %s" % _special(str(specials) + NO_BREAK + "special")
+		text = "Contains %s of suit %s" % [special_text, suits]
+	else:
+		text = "Contains %s%s%s of suit %s" % [_number(str(normal)), NO_BREAK, _plural("card", normal), suits]
 	return text + " from rank %s." % _number(ranks)
+
+
+static func _plural(word: String, amount: int) -> String:
+	return word if amount == 1 else word + "s"
 
 
 static func _suit_list(booster: Dictionary, match_number: int) -> String:
