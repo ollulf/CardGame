@@ -524,12 +524,6 @@ match: any
 
 		when: special_played
 		seat: 0
-		effect: SUITUP
-		lines:
-			1: *Stammtisch*? One evening and they're a regular.
-
-		when: special_played
-		seat: 0
 		effect: TRUMP
 		lines:
 			2: Look who's *calling the shots*.
