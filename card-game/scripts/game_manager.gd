@@ -25,6 +25,7 @@ const MAX_TIE_DRAWS := 5
 
 const HUMAN_ID := 0
 const PLAYER_NAMES := ["You", "Bernd", "Manfred"]
+const MATCH_TEXT := "Match %d of %d"
 const ROUND_SERVE_STAGGER := 0.25
 const ROUND_SERVE_TIME := 1.6
 
@@ -50,6 +51,7 @@ var last_round_loosers : Array[int]
 var last_match_loosers : Array[int] = []
 
 var _intro_done := false
+var _announced_match := -1
 var _deal_pending := false
 var _trump_pending := false
 var _trump_revealed := false
@@ -93,6 +95,7 @@ func start_round(starting_player_id: int) -> void:
 		return
 	var first_round := not _intro_done
 	_intro_done = true
+	_announce_match()
 	if match_trump < 0:
 		_pick_match_trump()
 	if _game_start_state.is_empty():
@@ -307,6 +310,13 @@ func start_new_match() -> void:
 
 	start_round(starting_player_id)
 
+func _announce_match() -> void:
+	var number := DialogueManager.upcoming_match()
+	if number == _announced_match:
+		return
+	_announced_match = number
+	message(MATCH_TEXT % [number, Missions.matches.size()])
+
 func _message_name(player_id: int) -> String:
 	return "You" if player_id == HUMAN_ID else str(PLAYER_NAMES[player_id])
 
@@ -511,6 +521,7 @@ var replaying_finish := false
 
 func start_over() -> void:
 	_intro_done = false
+	_announced_match = -1
 	PlayerDataManager.reset_buttons_unlock()
 	_restore_state(_game_start_state)
 	starting_over = true
