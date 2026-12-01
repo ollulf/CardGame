@@ -11,7 +11,7 @@ anchors_preset = 0
 mouse_filter = 2
 mouse_behavior_recursive = 2
 script = ExtResource("1_hlq4m")
-cigarette_slots = [NodePath("Slot_1"), NodePath("Slot_2"), NodePath("Slot_3")]
+cigarette_slots = [NodePath("Slot_1"), NodePath("Slot_2"), NodePath("Slot_3"), NodePath("Slot_4"), NodePath("Slot_5"), NodePath("Slot_6"), NodePath("Slot_7"), NodePath("Slot_8"), NodePath("Slot_9"), NodePath("Slot_10")]
 
 [node name="BaseHand" type="TextureRect" parent="."]
 z_index = 1
@@ -55,4 +55,67 @@ offset_top = 55.999992
 offset_right = 50.999996
 offset_bottom = 55.999992
 rotation = 0.841431
+scale = Vector2(3, 3)
+
+[node name="Slot_4" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 120.0
+offset_top = 130.0
+offset_right = 120.0
+offset_bottom = 130.0
+rotation = 0.3
+scale = Vector2(3, 3)
+
+[node name="Slot_5" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 156.0
+offset_top = 132.0
+offset_right = 156.0
+offset_bottom = 132.0
+rotation = 0.35
+scale = Vector2(3, 3)
+
+[node name="Slot_6" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 58.0
+offset_top = 66.0
+offset_right = 58.0
+offset_bottom = 66.0
+rotation = 0.95
+scale = Vector2(3, 3)
+
+[node name="Slot_7" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 124.0
+offset_top = 133.0
+offset_right = 124.0
+offset_bottom = 133.0
+rotation = 0.45
+scale = Vector2(3, 3)
+
+[node name="Slot_8" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 160.0
+offset_top = 135.0
+offset_right = 160.0
+offset_bottom = 135.0
+rotation = 0.5
+scale = Vector2(3, 3)
+
+[node name="Slot_9" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 128.0
+offset_top = 136.0
+offset_right = 128.0
+offset_bottom = 136.0
+rotation = 0.6
+scale = Vector2(3, 3)
+
+[node name="Slot_10" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 164.0
+offset_top = 138.0
+offset_right = 164.0
+offset_bottom = 138.0
+rotation = 0.65
 scale = Vector2(3, 3)

@@ -36,7 +36,7 @@ id: lives
 id: smoke
 	when: first smoking card is played
 	title: Smoking cards
-	text: *Smoking cards* are always *trump*. Each *cigarette* smoked gives them *+1* this round. No limit.
+	text: *Smoking cards* are always *trump*. Each *cigarette* smoked gives them *+1* this round, up to *+10*.
 
 id: tie
 	when: two equal cards are played

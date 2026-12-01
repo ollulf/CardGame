@@ -6,7 +6,8 @@ var human_player: HumanPlayer
 
 @export var cigarette_scene:= preload("res://scenes/cigarette.tscn") 
 
-const MAX_IN_HAND := 3
+const MAX_IN_HAND := HandVisualisation.MAX_CIGARETTES
+const SMOKE_CAP_TEXT := "Enough smoke for now: max +%d per round."
 const BURN_SECONDS := AiSmoke.LIGHT_TIME + AiSmoke.BURN_TIME
 const DRAG_THRESHOLD := 6.0
 
@@ -301,7 +302,11 @@ func pickedUpCig() -> void:
 	addCigToHand()
 
 func usedLighter() -> void:
-	CardManager.update_cards(hand.light_all_unlit())
+	var room := PlayerDataManager.cigarettes_until_cap(0)
+	if room <= 0 and hand.unlit_count() > 0:
+		GameManager.message(SMOKE_CAP_TEXT % PlayerDataManager.PLAYER_MAX_SMOKE)
+		return
+	CardManager.update_cards(hand.light_all_unlit(room))
 
 	_burn_token += 1
 	var my_token := _burn_token

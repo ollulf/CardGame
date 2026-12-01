@@ -47,7 +47,7 @@ const DEFAULT_TIPS := {
 	},
 	"smoke": {
 		"title": "Smoking cards",
-		"text": "*Smoking cards* are always *trump*. Each *cigarette* smoked gives them *+1* this round. No limit.",
+		"text": "*Smoking cards* are always *trump*. Each *cigarette* smoked gives them *+1* this round, up to *+10*.",
 	},
 	"tie": {
 		"title": "Equal cards",

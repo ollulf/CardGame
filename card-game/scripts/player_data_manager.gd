@@ -35,7 +35,7 @@ const SMOKE_BONUS_PER_CIGARETTE := 1
 const STARTING_MONEY := 16
 const CIGARETTES_PER_PACK := 6
 const MAX_SMOKE_BONUS := 3
-const PLAYER_SMOKE_ROOM := 999
+const PLAYER_MAX_SMOKE := 10
 const DRINK_PENALTY_PER_ROUND := 1
 const DRINK_BONUS_PER_DRINK := 1
 const DRINK_ROUND_PRICE := 5
@@ -122,9 +122,8 @@ func get_smoking(player_id: int) -> int:
 	return total
 
 func smoke_room(player_id: int) -> int:
-	if player_id == 0:
-		return PLAYER_SMOKE_ROOM
-	return maxi(0, MAX_SMOKE_BONUS - get_smoking(player_id))
+	var cap := PLAYER_MAX_SMOKE if player_id == 0 else MAX_SMOKE_BONUS
+	return maxi(0, cap - get_smoking(player_id))
 
 func cigarettes_until_cap(player_id: int) -> int:
 	return smoke_room(player_id) / maxi(SMOKE_BONUS_PER_CIGARETTE, 1)

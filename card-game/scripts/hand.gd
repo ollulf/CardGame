@@ -5,10 +5,9 @@ class_name HandVisualisation
 @export var max_distance: float = 5000.0
 
 @onready var cig_finger := $BaseHand/SmokingFingerSprite
-# Assign up to THREE Node2D slots in the inspector
 @export var cigarette_slots: Array[Control] = []
 
-const MAX_CIGARETTES := 3
+const MAX_CIGARETTES := 10
 const TIP_OFFSET := Vector2(19.5, 16.5)
 const PARK_OFFSET := Vector2(270.0, 100.0)
 const PARK_HIT_SIZE := Vector2(150.0, 120.0)
@@ -72,7 +71,6 @@ func clear_cigarettes() -> void:
 
 
 func add_cigarette(cig: Cigarette, state: int) -> bool:
-	# Hard limit: no more than three
 	if _cigs.size() >= MAX_CIGARETTES:
 		return false
 
@@ -135,7 +133,6 @@ func _layout() -> void:
 		return
 
 	cig_finger.visible = true
-	# Enforce max visually as well
 	var count : int = min(_cigs.size(), cigarette_slots.size(), MAX_CIGARETTES)
 
 	for i in range(count):
