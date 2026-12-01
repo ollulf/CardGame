@@ -14,9 +14,13 @@ const SCREEN_MARGIN := 8.0
 const TAIL_GAP := 30.0
 const POINT_PAD := 36.0
 const MIN_TARGET_SIZE := 4.0
-const BASIC_TIPS := ["follow", "trump", "enemy_suits", "bierdeckel", "deck", "lives", "boosters"]
+const BASIC_TIPS := ["ranks", "follow", "trump", "enemy_suits", "bierdeckel", "deck", "lives", "boosters"]
 
 const DEFAULT_TIPS := {
+	"ranks": {
+		"title": "Card ranks",
+		"text": "Cards go from *1* to *9*. In the same suit, the *higher number* wins.",
+	},
 	"follow": {
 		"title": "Your turn",
 		"text": "Play one card. The *highest card* of the *first suit played* takes the trick. The other players must *follow the first suit* if they can.",
@@ -183,6 +187,7 @@ func _exit_tree() -> void:
 
 func _on_request_play_card(player_id: int) -> void:
 	if player_id == GameManager.HUMAN_ID:
+		request("ranks", GameManager.human_player)
 		request("follow", GameManager.human_player)
 		request("trump", _trump_anchor())
 		request("enemy_suits", _enemy_hand_anchor())
