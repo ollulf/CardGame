@@ -298,7 +298,10 @@ func add_to_collection(cards: Array[Card]) -> void:
 	collection_changed.emit()
 
 func has_active_deck() -> bool:
-	return active_deck.size() >= Missions.DECK_MIN and active_deck.size() <= Missions.DECK_MAX
+	return active_deck.size() >= Missions.DECK_MIN and active_deck.size() <= Missions.DECK_MAX and trump_card_count(active_deck) <= Missions.DECK_TRUMP_MAX
+
+static func trump_card_count(cards: Array) -> int:
+	return cards.filter(func(card: Card) -> bool: return card.suit == Card.Suit.SMOKE or card.suit == Card.Suit.ALK).size()
 
 func starter_deck() -> Array[Card]:
 	var cards: Array[Card] = []

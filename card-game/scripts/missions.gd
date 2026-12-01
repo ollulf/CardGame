@@ -6,6 +6,7 @@ signal budget_changed(seat: int)
 const MISSIONS_PATH := "res://missions.yaml"
 const ANY := 0
 const DECK_SIZE := 24
+const DECK_TRUMP_MAX := 9
 const AI_DECK_SIZE := 21
 const DECK_MIN := DECK_SIZE
 const DECK_MAX := DECK_SIZE

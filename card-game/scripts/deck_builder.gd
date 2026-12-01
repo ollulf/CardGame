@@ -44,6 +44,9 @@ const DECK_ADD_TEXT := "%d / %d — add %d"
 const CLOSE_TEXT := "Close"
 const CLOSE_REMOVE_TEXT := "Close  (remove %d)"
 const CLOSE_ADD_TEXT := "Close  (add %d)"
+const TRUMP_COUNT_TEXT := "Trump cards %d / %d"
+const TRUMP_REMOVE_TEXT := "Trump cards %d / %d — remove %d"
+const CLOSE_TRUMP_TEXT := "Close  (%d too many)"
 
 const SUIT_COLORS := {
 	Card.Suit.HEARTS: Color("ff6f91"),
@@ -61,6 +64,7 @@ var _deck_box: Panel
 var _stats_panel: VBoxContainer
 var _deck_row: Control
 var _deck_counter: Label
+var _trump_counter: Label
 var _rows: VBoxContainer
 var _card_info: Label
 var _card_boxes: VBoxContainer
@@ -172,6 +176,8 @@ func _build() -> void:
 	deck_head.add_child(_label("Your deck", 16, FG_COLOR))
 	_deck_counter = _label("", 14, WARN_COLOR)
 	deck_head.add_child(_deck_counter)
+	_trump_counter = _label("", 14, MUTED_COLOR)
+	deck_head.add_child(_trump_counter)
 	_deck_row = Control.new()
 	_deck_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_deck_row.position = Vector2(12, 34)
@@ -325,8 +331,11 @@ func _rebuild_deck() -> void:
 	_layout_strip(_deck_row)
 	var count := deck.size()
 	var target := Missions.DECK_SIZE
-	var ready := PlayerDataManager.has_active_deck()
-	if ready:
+	var size_ok := count == target
+	var trumps := PlayerDataManager.trump_card_count(deck)
+	var trump_max := Missions.DECK_TRUMP_MAX
+	var trumps_ok := trumps <= trump_max
+	if size_ok:
 		_deck_counter.text = DECK_COUNT_TEXT % [count, target]
 		_close_button.text = CLOSE_TEXT
 	elif count > target:
@@ -335,8 +344,15 @@ func _rebuild_deck() -> void:
 	else:
 		_deck_counter.text = DECK_ADD_TEXT % [count, target, target - count]
 		_close_button.text = CLOSE_ADD_TEXT % (target - count)
-	_deck_counter.add_theme_color_override("font_color", FG_COLOR if ready else WARN_COLOR)
-	_close_button.disabled = not ready
+	if trumps_ok:
+		_trump_counter.text = TRUMP_COUNT_TEXT % [trumps, trump_max]
+	else:
+		_trump_counter.text = TRUMP_REMOVE_TEXT % [trumps, trump_max, trumps - trump_max]
+		if size_ok:
+			_close_button.text = CLOSE_TRUMP_TEXT % (trumps - trump_max)
+	_deck_counter.add_theme_color_override("font_color", FG_COLOR if size_ok else WARN_COLOR)
+	_trump_counter.add_theme_color_override("font_color", MUTED_COLOR if trumps_ok else WARN_COLOR)
+	_close_button.disabled = not PlayerDataManager.has_active_deck()
 
 
 func _rebuild_collection() -> void:

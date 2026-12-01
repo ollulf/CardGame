@@ -75,7 +75,7 @@ const DEFAULT_TIPS := {
 	},
 	"deck_size": {
 		"title": "Your deck",
-		"text": "A deck holds exactly *{max} cards*. Tap cards to move them in or out; you can go on once it has exactly *{max}*.",
+		"text": "A deck holds exactly *{max} cards*, with at most *{trump_max}* smoking and drinking cards. Tap cards to move them in or out; you can go on once both fit.",
 	},
 	"drinks": {
 		"title": "Round of drinks",
@@ -313,7 +313,7 @@ func _show_next() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bubble.add_child(box)
 	box.add_child(_title(tip_data.title.replace("{player}", GameManager.player_name(GameManager.HUMAN_ID))))
-	box.add_child(_body(tip_data.text.replace("{player}", GameManager.player_name(GameManager.HUMAN_ID)).format({"min": Missions.DECK_MIN, "max": Missions.DECK_MAX, "drink_price": PlayerDataManager.DRINK_ROUND_PRICE}), minf(BUBBLE_WIDTH, get_viewport().get_visible_rect().size.x - 60.0)))
+	box.add_child(_body(tip_data.text.replace("{player}", GameManager.player_name(GameManager.HUMAN_ID)).format({"min": Missions.DECK_MIN, "max": Missions.DECK_MAX, "trump_max": Missions.DECK_TRUMP_MAX, "drink_price": PlayerDataManager.DRINK_ROUND_PRICE}), minf(BUBBLE_WIDTH, get_viewport().get_visible_rect().size.x - 60.0)))
 	var arrow_room := Control.new()
 	arrow_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arrow_room.custom_minimum_size = Vector2(0, ARROW_ROOM)

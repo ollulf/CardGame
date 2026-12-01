@@ -49,7 +49,9 @@ func continue_run(save: Dictionary) -> void:
 	PlayerDataManager.set_player_name(save.player_name)
 	TutorialPopups.load_shown(save.tips_shown)
 	PlayerDataManager.buttons_unlock_changed.emit()
-	GameManager.resume_run(save.state, save.game_start, save.between_matches)
+	var deck: Array = save.state.get("active_deck", [])
+	var deck_breaks_rules := not deck.is_empty() and PlayerDataManager.trump_card_count(deck) > Missions.DECK_TRUMP_MAX
+	GameManager.resume_run(save.state, save.game_start, save.between_matches or deck_breaks_rules)
 
 func write_save(state: Dictionary, game_start: Dictionary, between_matches: bool) -> void:
 	if not enabled:

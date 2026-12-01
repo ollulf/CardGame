@@ -8,6 +8,7 @@ const HINT_OUTLINE := Color(0.0901961, 0.0862745, 0.109804, 1)
 const BAR_HINT := "Tap your wallet to visit the bar and buy a booster."
 const EDIT_HINT := "New cards! Tap Edit deck to put them in your deck."
 const NEXT_HINT := "All set? Start the next match."
+const FIX_HINT := "Your deck breaks the rules. Tap Edit deck to fix it."
 const PEEK_TEXT := "%s's deck"
 const PEEK_BUTTON_HEIGHT := 36.0
 const DECK_VISUALIZER_GROUP := "deck_visualizer"
@@ -181,7 +182,11 @@ func _refresh_hint() -> void:
 	if _hint_label == null:
 		return
 	GameManager.hint_message.emit("")
-	match _guide_step():
+	var step := _guide_step()
+	if step != GuideStep.BUY and not _deck_ready():
+		_show_hint(FIX_HINT, edit_deck_button, true)
+		return
+	match step:
 		GuideStep.BUY:
 			var wallet := _wallet()
 			_show_hint(BAR_HINT, wallet.sprite if wallet != null else null, false)
