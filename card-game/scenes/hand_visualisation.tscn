@@ -59,63 +59,63 @@ scale = Vector2(3, 3)
 
 [node name="Slot_4" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 120.0
-offset_top = 130.0
-offset_right = 120.0
-offset_bottom = 130.0
+offset_left = 25.999998
+offset_top = 20.0
+offset_right = 25.999998
+offset_bottom = 20.0
 rotation = 0.3
 scale = Vector2(3, 3)
 
 [node name="Slot_5" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 156.0
-offset_top = 132.0
-offset_right = 156.0
-offset_bottom = 132.0
+offset_left = 31.0
+offset_top = 27.0
+offset_right = 31.0
+offset_bottom = 27.0
 rotation = 0.35
 scale = Vector2(3, 3)
 
 [node name="Slot_6" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 58.0
-offset_top = 66.0
-offset_right = 58.0
-offset_bottom = 66.0
+offset_left = 54.000004
+offset_top = 70.00001
+offset_right = 54.000004
+offset_bottom = 70.00001
 rotation = 0.95
 scale = Vector2(3, 3)
 
 [node name="Slot_7" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 124.0
-offset_top = 133.0
-offset_right = 124.0
-offset_bottom = 133.0
+offset_left = 62.999992
+offset_top = 83.0
+offset_right = 62.999992
+offset_bottom = 83.0
 rotation = 0.45
 scale = Vector2(3, 3)
 
 [node name="Slot_8" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 160.0
-offset_top = 135.0
-offset_right = 160.0
-offset_bottom = 135.0
+offset_left = 68.99999
+offset_top = 89.0
+offset_right = 68.99999
+offset_bottom = 89.0
 rotation = 0.5
 scale = Vector2(3, 3)
 
 [node name="Slot_9" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 128.0
-offset_top = 136.0
-offset_right = 128.0
-offset_bottom = 136.0
+offset_left = 34.000004
+offset_top = 35.0
+offset_right = 34.000004
+offset_bottom = 35.0
 rotation = 0.6
 scale = Vector2(3, 3)
 
 [node name="Slot_10" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 164.0
-offset_top = 138.0
-offset_right = 164.0
-offset_bottom = 138.0
+offset_left = 54.000004
+offset_top = 65.0
+offset_right = 54.000004
+offset_bottom = 65.0
 rotation = 0.65
 scale = Vector2(3, 3)
