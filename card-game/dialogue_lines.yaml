@@ -275,8 +275,8 @@ match: any
 
 		when: round_tie
 		lines:
-			1: A *tie*? Not again...
-			2: Shut up and *draw*, *Bernd*.
+			1: Shared losses. Story of this table.
+			2: Misery loves *company*, *Bernd*.
 
 		when: run_won
 		lines:
