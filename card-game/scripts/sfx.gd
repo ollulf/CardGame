@@ -108,8 +108,6 @@ const BOOSTER_WHOOSH_SOUND := preload("res://sounds/booster_whoosh.ogg")
 const BOOSTER_WHOOSH_DB := -10.0
 const ROUND_WON_SOUND := preload("res://sounds/glass_tap.ogg")
 const ROUND_WON_DB := -14.0
-const TIE_BREAK_SOUND := preload("res://sounds/bass_pluck.ogg")
-const TIE_BREAK_DB := -8.0
 const POPUP_SOUND := preload("res://sounds/popup_page.ogg")
 const POPUP_DB := -20.0
 const SPECIAL_POP_SOUND := preload("res://sounds/special_pop.ogg")
@@ -441,9 +439,6 @@ func play_booster_whoosh() -> void:
 
 func play_round_won() -> void:
 	play(ROUND_WON_SOUND, 0.03, ROUND_WON_DB)
-
-func play_tie_break() -> void:
-	play(TIE_BREAK_SOUND, 0.0, TIE_BREAK_DB)
 
 func play_popup() -> void:
 	play(POPUP_SOUND, 0.04, POPUP_DB)

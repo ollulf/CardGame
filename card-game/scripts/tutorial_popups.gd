@@ -31,7 +31,7 @@ const DEFAULT_TIPS := {
 	},
 	"bierdeckel": {
 		"title": "Won tricks",
-		"text": "Each trick you take gives a *Bierdeckel*. After *5 tricks*, whoever has the fewest loses the round.",
+		"text": "Each trick you take gives a *Bierdeckel*. After *5 tricks*, everyone with the fewest loses the round, even two or all three.",
 	},
 	"deck": {
 		"title": "New round",
@@ -39,7 +39,7 @@ const DEFAULT_TIPS := {
 	},
 	"lives": {
 		"title": "Lost a round",
-		"text": "The loser rips a *life card*. Lose *2 rounds* and you are out of the match.",
+		"text": "Every loser rips a *life card*. Lose *2 rounds* and you are out of the match.",
 	},
 	"smoke": {
 		"title": "Smoking cards",
@@ -49,13 +49,9 @@ const DEFAULT_TIPS := {
 		"title": "Equal cards",
 		"text": "When two cards are *equal*, the one played *first* wins.",
 	},
-	"tiebreak": {
-		"title": "Tie-break",
-		"text": "Tied for fewest tricks? Each tied player draws a card. The *lowest number* loses; suit and *trump* don't count.",
-	},
 	"prize": {
 		"title": "Prize money",
-		"text": "The last loser pays the *prize*. The *two winners* of this match split it.",
+		"text": "Whoever lost the last match pays the *prize*. The *winners* of this match split it.",
 	},
 	"cigs": {
 		"title": "Cigarettes",

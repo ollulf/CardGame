@@ -10,7 +10,6 @@ const PLAY_ZONE_OFFSET := Vector2(-330, -350)
 const PLAY_ZONE_SIZE := Vector2(660, 400)
 const HAND_SIZE := 5
 const TABLE_FLIGHT_Z := 9
-const TIE_Z := 10
 const DEAL_INTERVAL := 0.12
 const DEAL_SETTLE_TIME := 0.45
 const RETURN_FLY_TIME := 0.4
@@ -19,19 +18,6 @@ const CLEAR_STAGGER := 0.08
 const COLLECT_GATHER_TIME := 0.25
 const COLLECT_FLIP_TIME := 0.15
 const COLLECT_FLY_TIME := 0.45
-const TIE_CARD_SCALE := 1.5
-const TIE_CARD_SPACING := 140.0
-const TIE_FLY_TIME := 0.4
-const TIE_FLIP_TIME := 0.3
-const TIE_REVEAL_PAUSE := 0.35
-const TIE_RESULT_TIME := 1.4
-const TIE_LOSER_COLOR := Color(0.55, 0.55, 0.55, 0.8)
-const TIE_TAG_GAP := 18.0
-const TIE_TAG_FADE_TIME := 0.2
-const TIE_TAG_FONT_SIZE := 18
-const TIE_LOSER_TAG_COLOR := Color(0.85, 0.15, 0.15)
-const TIE_OWNER_COLORS := {0: Color(0.3, 0.7, 1.0), 1: Color(1.0, 0.55, 0.2), 2: Color(0.75, 0.45, 1.0)}
-const HUMAN_TIE_NAME := "YOU"
 
 var table_root: Control
 
@@ -599,157 +585,6 @@ func give_card(player_id: int, card: Card) -> void:
 	if is_instance_valid(player):
 		player.finish_deal()
 	apply_buffs(player_id)
-
-func draw_tie_card(player_id: int) -> Card:
-	var deck := deck_of(player_id)
-	if deck == null or deck.cards.is_empty():
-		return null
-	return deck.cards.pop_back()
-
-func return_tie_card(player_id: int, card: Card) -> void:
-	var deck := deck_of(player_id)
-	if deck != null and card != null:
-		deck.cards.insert(0, card)
-
-func show_tie_break(draws: Dictionary, losers: Array[int], hold: Callable = Callable()) -> void:
-	var ids: Array = draws.keys()
-	var visuals := {}
-	var homes := {}
-	var tags := {}
-	if table_root != null:
-		ids.sort_custom(func(a, b): return _deck_pile_center(a as Card.Owner, table_root).x < _deck_pile_center(b as Card.Owner, table_root).x)
-		var center := _get_table_center_world()
-		for i in ids.size():
-			var id: int = ids[i]
-			var card: Card = draws[id]
-			if card == null:
-				continue
-			var visual := preload("res://scenes/Card.tscn").instantiate() as CardVisual
-			visual.setup(card, true)
-			visual.add_table_shadow()
-			visual.hover_enabled = false
-			visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			visual.z_index = TIE_Z
-			table_root.add_child(visual)
-			visual.show_back()
-			visual.pivot_offset = visual.size * 0.5
-			_add_owner_outline(visual, TIE_OWNER_COLORS.get(id, Color.WHITE))
-			var home := _deck_pile_center(id as Card.Owner, table_root)
-			homes[id] = home
-			visual.global_position = home - visual.size * 0.5
-			var target := center + Vector2((i - (ids.size() - 1) * 0.5) * TIE_CARD_SPACING, -150.0)
-			var tween := visual.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tween.tween_property(visual, "global_position", target - visual.size * 0.5, TIE_FLY_TIME)
-			tween.tween_property(visual, "scale", Vector2.ONE * TIE_CARD_SCALE, TIE_FLY_TIME)
-			visuals[id] = visual
-			tags[id] = _make_tie_tag(id, target + Vector2(0.0, visual.size.y * TIE_CARD_SCALE * 0.5 + TIE_TAG_GAP))
-			Sfx.play_card_move()
-	if visuals.is_empty():
-		for id in ids:
-			return_tie_card(id, draws[id])
-		return
-	await get_tree().create_timer(TIE_FLY_TIME, false).timeout
-	Sfx.play_tie_break()
-	for id in visuals:
-		if is_instance_valid(visuals[id]):
-			visuals[id].flip_face_up(TIE_FLIP_TIME)
-		if is_instance_valid(tags[id]):
-			tags[id].create_tween().tween_property(tags[id], "modulate:a", 1.0, TIE_TAG_FADE_TIME)
-	await get_tree().create_timer(TIE_FLIP_TIME + TIE_REVEAL_PAUSE, false).timeout
-	for id in visuals:
-		var visual: CardVisual = visuals[id]
-		if not is_instance_valid(visual):
-			continue
-		if losers.has(id):
-			visual.shake_and_dim(TIE_LOSER_COLOR)
-			_mark_tie_tag(tags[id], _tie_name(id) + (" tie again" if losers.size() > 1 else (" lose!" if _tie_name(id) == HUMAN_TIE_NAME else " loses!")), TIE_LOSER_TAG_COLOR)
-		else:
-			_mark_tie_tag(tags[id], _tie_name(id) + " safe", TIE_OWNER_COLORS.get(id, Color.WHITE).darkened(0.35))
-	var anchor: CardVisual = null
-	for id in ids:
-		if visuals.has(id) and is_instance_valid(visuals[id]):
-			anchor = visuals[id]
-	if hold.is_valid() and anchor != null:
-		if not await hold.call(anchor):
-			for id in visuals:
-				if is_instance_valid(visuals[id]):
-					visuals[id].queue_free()
-				if is_instance_valid(tags[id]):
-					tags[id].queue_free()
-			return
-	else:
-		await get_tree().create_timer(TIE_RESULT_TIME, false).timeout
-	for id in visuals:
-		var tag = tags[id]
-		if is_instance_valid(tag):
-			var fade: Tween = tag.create_tween()
-			fade.tween_property(tag, "modulate:a", 0.0, TIE_TAG_FADE_TIME)
-			fade.tween_callback(tag.queue_free)
-		var visual: CardVisual = visuals[id]
-		if not is_instance_valid(visual):
-			continue
-		Sfx.play_card_move()
-		var tween := visual.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		tween.tween_property(visual, "global_position", homes[id] - visual.size * 0.5, TIE_FLY_TIME)
-		tween.tween_property(visual, "scale", Vector2.ONE, TIE_FLY_TIME)
-		tween.tween_callback(visual.show_back).set_delay(TIE_FLY_TIME * 0.5)
-		tween.chain().tween_callback(visual.queue_free)
-	await get_tree().create_timer(TIE_FLY_TIME, false).timeout
-	for id in ids:
-		return_tie_card(id, draws[id])
-
-func _add_owner_outline(visual: CardVisual, color: Color) -> void:
-	var outline: Control = visual.get_node("PlayableOutline").duplicate()
-	outline.name = "OwnerOutline"
-	var material: ShaderMaterial = outline.material.duplicate()
-	material.set_shader_parameter("outline_color", color)
-	outline.material = material
-	outline.visible = true
-	visual.add_child(outline)
-
-func _tie_name(player_id: int) -> String:
-	if player_id == GameManager.HUMAN_ID and PlayerDataManager.player_name == "":
-		return HUMAN_TIE_NAME
-	return GameManager.player_name(player_id)
-
-func _make_tie_tag(player_id: int, top_center: Vector2) -> PanelContainer:
-	var tag := PanelContainer.new()
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.z_index = TIE_Z + 1
-	tag.modulate.a = 0.0
-	var style := StyleBoxFlat.new()
-	style.bg_color = TIE_OWNER_COLORS.get(player_id, Color.WHITE).darkened(0.35)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 8.0
-	style.content_margin_right = 8.0
-	style.content_margin_top = 2.0
-	style.content_margin_bottom = 2.0
-	tag.add_theme_stylebox_override("panel", style)
-	var label := Label.new()
-	label.text = _tie_name(player_id)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", TIE_TAG_FONT_SIZE)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	tag.add_child(label)
-	table_root.add_child(tag)
-	tag.reset_size()
-	tag.global_position = top_center - Vector2(tag.size.x * 0.5, 0.0)
-	return tag
-
-func _mark_tie_tag(tag: PanelContainer, text: String, color: Color) -> void:
-	if not is_instance_valid(tag):
-		return
-	var style: StyleBoxFlat = tag.get_theme_stylebox("panel")
-	style.bg_color = color
-	var label: Label = tag.get_child(0)
-	label.text = text
-	var center_x := tag.global_position.x + tag.size.x * 0.5
-	tag.reset_size()
-	tag.global_position.x = center_x - tag.size.x * 0.5
-	tag.pivot_offset = tag.size * 0.5
-	var pulse := tag.create_tween().set_trans(Tween.TRANS_SINE)
-	pulse.tween_property(tag, "scale", Vector2.ONE * 1.2, 0.15)
-	pulse.tween_property(tag, "scale", Vector2.ONE, 0.15)
 
 # - - - HELPER - - -
 

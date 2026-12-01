@@ -11,7 +11,7 @@ const SCREEN_MARGIN := 150.0
 const FADE_TIME := 0.15
 const HEADING_COLOR := "#a59d94"
 const RULES := """[h]GOAL[/h]
-• A round has [b]5 tricks[/b]: everybody plays one card, the best card takes the trick. Whoever takes the [b]fewest tricks[/b] loses the round.
+• A round has [b]5 tricks[/b]: everybody plays one card, the best card takes the trick. Everyone tied for the [b]fewest tricks[/b] loses the round.
 • Lose [b]2 rounds[/b] and you are out of the match.
 
 [h]PLAYING A TRICK[/h]

@@ -16,7 +16,7 @@ id: enemy_suits
 id: bierdeckel
 	when: after the first trick is won
 	title: Won tricks
-	text: Each trick you take gives a *Bierdeckel*. After *5 tricks*, whoever has the fewest loses the round.
+	text: Each trick you take gives a *Bierdeckel*. After *5 tricks*, everyone with the fewest loses the round, even two or all three.
 
 id: deck
 	when: a new round deals new cards
@@ -26,7 +26,7 @@ id: deck
 id: lives
 	when: a round is lost
 	title: Lost a round
-	text: The loser rips a *life card*. Lose *2 rounds* and you are out of the match.
+	text: Every loser rips a *life card*. Lose *2 rounds* and you are out of the match.
 
 id: smoke
 	when: first smoking card is played
@@ -38,15 +38,10 @@ id: tie
 	title: Equal cards
 	text: When two cards are *equal*, the one played *first* wins.
 
-id: tiebreak
-	when: players tie for fewest tricks
-	title: Tie-break
-	text: Tied for fewest tricks? Each tied player draws a card. The *lowest number* loses; suit and *trump* don't count.
-
 id: prize
 	when: the match ends and the prize is paid
 	title: Prize money
-	text: The last loser pays the *prize*. The *two winners* of this match split it.
+	text: Whoever lost the last match pays the *prize*. The *winners* of this match split it.
 
 id: cigs
 	when: cigarettes become available
