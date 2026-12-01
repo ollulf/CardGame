@@ -18,10 +18,10 @@ signal hint_message(text: String)
 # --- Config ---
 const MAX_TURNS := 5
 const MAX_LIVES := 2
+const ALL_LOST_TEXT := "Everybody lost the round!"
 const TRUMP_REVEAL_TIME := 3.2
 const TURN_WINNER_SHOW_TIME := 1.5
 const TURN_FINISH_DELAY := 1.0
-const MAX_TIE_DRAWS := 5
 
 const HUMAN_ID := 0
 const PLAYER_NAMES := ["You", "Bernd", "Manfred"]
@@ -386,10 +386,7 @@ func _finish_turn() -> void:
 
 	#Checks if round is over
 	if current_turn >= MAX_TURNS:
-		var loosers := await resolve_tie(get_round_looser())
-		if token != round_token:
-			return
-		await _end_round(loosers)
+		await _end_round(get_round_looser())
 		return
 
 	start_new_turn(owner_to_id(winner))
@@ -401,11 +398,6 @@ func _wait_for_continue(anchor: Control, winner: Card.Owner) -> void:
 	elif winner == Card.Owner.AI_2:
 		dir = Vector2.RIGHT
 	await _wait_for_click(anchor, dir)
-
-func _wait_for_tie_click(anchor: Control) -> bool:
-	var token := round_token
-	await _wait_for_click(anchor, Vector2.RIGHT)
-	return token == round_token
 
 func _wait_for_click(anchor: Control, dir: Vector2) -> void:
 	if Engine.get_write_movie_path() != "" or DisplayServer.get_name() == "headless" or anchor == null:
@@ -440,11 +432,14 @@ func _end_round(loosers: Array[int]) -> void:
 
 	notify_round_loosers(last_round_loosers)
 
-	if(last_round_loosers.size() == 1):
+	if last_round_loosers.size() >= 3:
+		message(ALL_LOST_TEXT)
+	elif last_round_loosers.size() == 2:
+		message(_message_name(last_round_loosers[0]) + " and " + _message_name(last_round_loosers[1]) + " lost the round!")
+	elif last_round_loosers.size() == 1:
 		message(_message_name(last_round_loosers[0]) + " lost the round!")
-	else:
-		message(_message_name(last_round_loosers[0]) + " and " +
-		_message_name(last_round_loosers[1]) + " lost the round!")
+	if last_round_loosers.size() > 1:
+		DialogueManager.play_round_tie()
 
 	round_over = true
 	round_finished.emit(last_round_loosers)
@@ -651,50 +646,6 @@ func get_round_looser() -> Array[int]:
 		result.append(ai_player_2.player_id)
 
 	return result
-
-func resolve_tie(loosers: Array[int]) -> Array[int]:
-	var token := round_token
-	var attempts := 0
-	if loosers.size() > 1 and _any_deck_has_cards(loosers):
-		message("Tie! Drawing...")
-		DialogueManager.play_round_tie()
-		TutorialPopups.tip("tiebreak")
-		await DialogueManager.wait_until_idle()
-		await TutorialPopups.wait_idle()
-		if token != round_token:
-			return loosers
-	while loosers.size() > 1 and attempts < MAX_TIE_DRAWS:
-		attempts += 1
-		var draws := {}
-		var any_card := false
-		for id in loosers:
-			draws[id] = CardManager.draw_tie_card(id)
-			any_card = any_card or draws[id] != null
-		if not any_card:
-			return loosers
-		message("Tie! Drawing...")
-		var lowest := 99
-		for id in loosers:
-			lowest = mini(lowest, tie_rank(draws[id]))
-		var next: Array[int] = []
-		for id in loosers:
-			if tie_rank(draws[id]) == lowest:
-				next.append(id)
-		await CardManager.show_tie_break(draws, next, _wait_for_tie_click)
-		if token != round_token:
-			return next
-		loosers = next
-	return loosers
-
-func _any_deck_has_cards(ids: Array[int]) -> bool:
-	for id in ids:
-		var deck := CardManager.deck_of(id)
-		if deck != null and not deck.cards.is_empty():
-			return true
-	return false
-
-func tie_rank(card: Card) -> int:
-	return 0 if card == null else card.base_rank
 
 func id_to_player(id : int) -> Player:
 	match id:

@@ -112,10 +112,11 @@ func play_match(m: int) -> int:
 		for seat in 3:
 			if wins[seat] == fewest:
 				losers.append(seat)
-		var loser: int = losers.pick_random()
-		lost[loser] += 1
-		if lost[loser] >= GameManager.MAX_LIVES:
-			return loser
+		for loser in losers:
+			lost[loser] += 1
+		for seat in 3:
+			if lost[seat] >= GameManager.MAX_LIVES:
+				return seat
 		starter = (starter + 1) % 3
 	return lost.find(lost.max())
 
